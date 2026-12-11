@@ -76,6 +76,27 @@ class Smoke(unittest.TestCase):
             self.assertEqual(pic.shape_type, MSO_SHAPE_TYPE.PICTURE)
             self.assertGreater(pic.crop_top, 0)
 
+    def test_school_independent_clipart(self):
+        items = {'tl':'sun.gif', 'tr':'butterfly.gif', 'bl':'pupil.bmp', 'br':'book.png'}
+        for name in items.values():
+            im = Image.new('RGB', (40, 20), 'red')
+            if name.endswith('.gif'):
+                im.save(self.root / name, save_all=True, duration=180, loop=0,
+                        append_images=[Image.new('RGB', im.size, 'blue')])
+            else:
+                im.save(self.root / name)
+        self.write({'title':'公开课', 'clipart':items})
+        render(self.src, self.out)
+        deck = Presentation(self.out)
+        pics = [s for s in deck.slides[0].shapes if s.shape_type == MSO_SHAPE_TYPE.PICTURE]
+        self.assertEqual(len(pics), 4)
+        for pic, (corner, filename) in zip(pics, items.items()):
+            self.assertTrue(pic.name.startswith('clipart-' + corner))
+            self.assertEqual(pic.image.blob, (self.root / filename).read_bytes())
+            self.assertEqual(pic.width, 2 * pic.height)
+            self.assertLessEqual(pic.left + pic.width, deck.slide_width)
+            self.assertLessEqual(pic.top + pic.height, deck.slide_height)
+
     def test_missing_image(self):
         self.write({'style':'dv','title':'测试'})
         with self.assertRaisesRegex(ValueError,'照片'):

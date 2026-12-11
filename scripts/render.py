@@ -71,11 +71,32 @@ def photo(slide, path, w, h):
         pic.crop_top = pic.crop_bottom = (1 - ratio * h / w) / 2
 
 
+def school_clipart(slide, items, root):
+    # Keep the four stickers inside the clear margins above and below the text.
+    corners = {'tl': (0.1, 0.05), 'tr': (8.3, 0.05),
+               'bl': (0.1, 6.5), 'br': (8.3, 6.5)}
+    if not isinstance(items, dict) or set(items) - corners.keys():
+        raise ValueError('clipart 只接受 tl、tr、bl、br 四个位置。')
+    for slot, filename in items.items():
+        path = (root / filename).resolve()
+        if not path.is_relative_to(root) or path.suffix.lower() not in ('.jpg', '.jpeg', '.gif', '.bmp', '.png'):
+            raise ValueError('剪贴画须为输入目录内的 JPG、PNG、GIF 或 BMP。')
+        with Image.open(path) as im:
+            scale = min(1.6 / im.width, 0.95 / im.height)
+            w, h = im.width * scale, im.height * scale
+        x, y = corners[slot]
+        pic = slide.shapes.add_picture(str(path), inch(x + (1.6-w)/2),
+                                       inch(y + (0.95-h)/2), inch(w), inch(h))
+        pic.name = f'clipart-{slot}-{path.stem}'
+
+
 def draw(slide, page, style, w, root):
     title = page['title']
     body = page.get('body', '')
     if not isinstance(title, str) or not title.strip() or not isinstance(body, str):
         raise ValueError('标题需为非空文本，正文需为文本。')
+    if style != 'school' and 'clipart' in page:
+        raise ValueError('clipart 仅适用于校园课件。')
     if style != 'dv' and 'stamp' in page:
         raise ValueError('时间戳仅适用于 dv。')
     if style == 'desktop' and 'image' in page:
@@ -87,6 +108,7 @@ def draw(slide, page, style, w, root):
         photo(slide, path, w, 7.5)
     bg = slide.background.fill
     if style == 'school':
+        school_clipart(slide, page.get('clipart', {}), root)
         bg.gradient()
         bg.gradient_angle = 270
         for stop, color in zip(bg.gradient_stops, ('76C9FF', 'F8FFFF')):
@@ -139,7 +161,7 @@ def render(source, output, override=None):
     deck.slide_width, deck.slide_height = inch(w), inch(7.5)
     for i, page in enumerate(data['slides'], 1):
         try:
-            if not isinstance(page, dict) or set(page) - {'title','body','image','stamp','style'}:
+            if not isinstance(page, dict) or set(page) - {'title','body','image','stamp','style','clipart'}:
                 raise ValueError('检查页面字段。')
             style = override or page.get('style', data.get('style', 'school'))
             draw(deck.slides.add_slide(deck.slide_layouts[6]), page, style, w, source.parent)
