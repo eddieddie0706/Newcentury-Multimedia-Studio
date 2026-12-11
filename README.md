@@ -1,46 +1,54 @@
-# 多媒体演示大师 2003
+# 多媒体演示大师 2003 · 校园电教版
 
-**技术有限，热情无限。**
+“下午第二节课，搬凳子，去阶梯教室。”
 
-多媒体演示大师 2003 以 2000 年代至 2010 年代初中国大陆校园的电教课件为参照，制作和改造可编辑的 4:3 PowerPoint。可以用来做课件，也可以做品牌介绍、培训、汇报和个人展示。
+最先到的同学帮忙拉窗帘。幕布慢慢落下来，蓝色的电脑桌面比黑板还亮。老师把鼠标往桌沿挪了挪，问最后一排：“看得清吗？”课件打开了。后排还在挪凳子，右上角那只蝴蝶已经扇起了翅膀。
 
-一张普通的风景照可以铺满封面，正文照常用宋体，讲到关键处再加一行红字或一根箭头。介绍一家电动车公司时，照样按公司沿革、产品和渠道来讲。听众和用途决定内容怎么组织，电教课件的味道留在画幅、字形、图文摆法和逐页讲解的节奏里。
+**用千禧年前后校园课件的手法，把你的材料做成可编辑的 4:3 PowerPoint。** 给 AI 助手一篇文章、一组产品资料，或者一份要改的旧 PPT，都可以从这里开始。
+
+[下载《地球在转动》PPTX](examples/gif-demo.pptx) · [看一页校园课件](examples/school.png) · [读设计哲学](DESIGN_PHILOSOPHY.md)
+
+![校园课件样例的实际页面](examples/school.png)
 
 ## 给其他 AI 助手使用
 
-把 [项目仓库](https://github.com/eddieddie0706/Newcentury-Multimedia-Studio) 和任务一起交给助手。仓库目前是私有的，助手使用的 GitHub 连接需要有读取权限。也可以提供完整项目 ZIP，让助手解压到工作目录。拿到文件后，可以直接从仓库根目录开始。
+把仓库链接和原稿一起交给能读取项目文件、制作 PPTX 的 Agent。访问私有仓库需要读取权限，也可以直接给它完整项目 ZIP。解压或克隆后，复制下面这段，换掉听众和用途。
 
-把下面这段发给助手，填上实际的听众和用途，并附上原稿或素材。
+```text
+请读仓库根目录的 SKILL.md。用「多媒体演示大师 2003」把附件做成一份给经销商看的产品介绍。
+保留产品名、参数和单位。两款车放在同一页比较，用红箭头指出接口位置。
+输出可编辑的 4:3 PPTX。如果附件已经是 PPT，请在副本上改，保留原有图表、备注和附录。
+```
 
-> 请用「多媒体演示大师 2003」制作或改造这份演示文稿。听众是【填写听众】，用途是【填写用途】。先读 `SKILL.md`、`DESIGN_PHILOSOPHY.md` 和 `references/design-decisions.md`，需要版式细节时再查 `references/direction.md`。按实际听众和用途组织内容，保留原稿的事实、数字、单位和附录。用可独立编辑的文字、照片和标注，交付一份 4:3 的 `.pptx`。
->
-> 新建基础页面时，参考 `examples/classroom.json` 编写自己的 JSON，再运行 `python scripts/render.py deck.json deck.pptx`。改造已有 PPT 时，在副本上编辑，使用能保留图表、备注和动画的工具。交付前核对页数、画幅、文字可编辑性和放映效果。
+也可以只试一节作文课：“请用浅黄底宋体排出这段范文，让大家先读完。下一次点击，再圈出最能让人听见放学铃声的那个词。”
 
-## 运行 PowerPoint 示例
+## 这页该怎么做
 
-仓库附带一个从 JSON 生成基础页面的 Python 脚本。下面的命令会生成六页可编辑的《把放学写具体》，画幅固定为 4:3（10 × 7.5 英寸）。在仓库根目录运行。
+| 这一页要做什么 | 具体做法 |
+|---|---|
+| 报出题目 | 风景 JPEG 铺底，标题里挑一个短词做艺术字。试试整组上弧、渐变填充或深色硬阴影，其余字照常排。 |
+| 让人读完一段话 | 用常规宋体，按原段落换行。浅黄底上可以放整段范文，教师点拨另起一行红字。原文长就拆页。 |
+| 讲清产品或流程 | 实物照片、名称、箭头分别放。照片保留原比例，数据带单位。箭头指到具体部件，讲到哪一步，再揭示那一步。 |
+| 给画面留点动静 | 封面角落可以放一只循环 GIF。答案和标注跟随讲解者的点击。放映时留几秒，让听众先看清。 |
+
+同一张花边底图可以连用四页，下一页也可以突然换成一张铺满屏幕的照片。怎么换，取决于观众接下来要读字、看图，还是等一个答案。[更多设计判断](references/design-decisions.md)
+
+## 在本地跑第一个例子
+
+在仓库根目录运行。第一份是六页作文课《把放学写具体》，第二份在右上角放了一颗会转的地球。输出文件名请选择新的名字。
 
 ```sh
 python -m pip install -r requirements.txt
 python scripts/render.py examples/classroom.json lesson.pptx
-```
-
-可以用普通讲解页、浅黄底朗读页和深蓝底结束页组织内容。需要风景背景时使用 `scenery`，图片路径相对于 JSON 文件所在目录。想试试自己的内容，可以从 [课堂示例 JSON](examples/classroom.json) 开始改。
-
-### 动态 GIF 样例
-
-[《地球在转动》PPTX](examples/gif-demo.pptx) 的右上角嵌入了 36 帧的循环 GIF。下载后用桌面版 PowerPoint 进入幻灯片放映，即可查看转动效果。[微软放映说明](https://support.microsoft.com/en-us/powerpoint/add-an-animated-gif-to-a-slide)
-
-在仓库根目录运行下面的命令重现样例。校园版的 `clipart` 接受 GIF，`tr` 是右上角，路径以 JSON 所在目录为准。[样例 JSON](examples/gif-demo.json)
-
-```sh
 python scripts/render.py examples/gif-demo.json earth.pptx
 ```
 
-样例保留了 Christian Janoff 制作的 GIF 原文件。Wikimedia Commons 将它列为公有领域。[GIF 原文件](examples/globe.gif) · [来源及许可](https://commons.wikimedia.org/wiki/File:Globe.gif)
+**改内容**可以从[课堂示例 JSON](examples/classroom.json)入手。基础生成器支持文字、图片和角落剪贴画。复杂图表、原生艺术字、逐次点击和返回按钮，交给支持相应对象的 PPT 编辑工具，在放映模式检查。
 
-## 设计参考
+**试动图**可以直接打开[现成的 PPTX](examples/gif-demo.pptx)，用桌面版 PowerPoint 从当前页放映。右上角嵌入了完整的 36 帧 GIF。在 [JSON](examples/gif-demo.json) 里，`clipart.tr` 指定右上角，素材路径相对于 JSON 文件。[地球原图与公有领域说明](https://commons.wikimedia.org/wiki/File:Globe.gif) · [微软放映说明](https://support.microsoft.com/en-us/powerpoint/add-an-animated-gif-to-a-slide)
 
-- 了解项目从哪里来，以及风景照、艺术字和逐次出现怎样配合讲解。[设计宣言](DESIGN_PHILOSOPHY.md)
-- 按听众、用途和页面任务决定用什么版式与素材。[页面设计指南](references/direction.md) · [设计判断示例](references/design-decisions.md)
-- 查找动态剪贴画候选和来源记录。公开发布时选用原创或许可明确的素材。[动态素材研究目录](assets/research/gallery.html)
+## 光盘盒上的小字
+
+项目起名时，草稿上写过「多媒体课件制作大师」，还给想象中的光盘排过一套版名，从「V1.0 标准版」「V2.0 豪华增强版」，一路排到「V3.0 新世纪典藏版」和「V2008 奥运特别版」。今天打开的是**校园电教版**。当初想给工作室刻一张素材盘的念头，也留下了一份可以翻的目录。[新世纪多媒体素材库 · 第一辑](assets/research/gallery.html)
+
+下课铃响了，窗边的同学把帘子拉开。幕布上的“谢 谢”一下子淡了下去。大家提起凳子往外走，老师还在讲台上，把那份课件存好。
