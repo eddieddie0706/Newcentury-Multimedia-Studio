@@ -1,0 +1,158 @@
+"""Render a small Chinese Dreamcore storyboard without network access."""
+import argparse
+import json
+import unicodedata
+from pathlib import Path
+
+from PIL import Image
+from pptx import Presentation
+from pptx.dml.color import RGBColor
+from pptx.enum.shapes import MSO_SHAPE
+from pptx.enum.text import MSO_ANCHOR, MSO_AUTO_SIZE, PP_ALIGN
+from pptx.oxml.xmlchemy import OxmlElement
+from pptx.util import Inches as inch, Pt
+
+rgb = RGBColor.from_string
+STYLES = ('school', 'desktop', 'dv')
+
+
+def panel(slide, x, y, w, h, color, edge=None):
+    shape = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, inch(x), inch(y), inch(w), inch(h))
+    shape.fill.solid()
+    shape.fill.fore_color.rgb = rgb(color)
+    shape.shadow.inherit = False
+    shape.line.fill.background()
+    if edge:
+        shape.line.color.rgb = rgb(edge)
+        shape.line.width = Pt(1.5)
+    return shape
+
+
+def label(slide, value, x, y, w, h, size, font, color, center=False, bold=False):
+    if not value:
+        return
+    lines = value.split('\n')
+    units = max(sum(1 if unicodedata.east_asian_width(c) in 'WFA' else .72
+                    for c in line) for line in lines)
+    size = min(size, int(w * 68 / max(units, 1)), int(h * 72 / (1.45 * len(lines))))
+    if size < 16:
+        raise ValueError('文字过长，请手动换行或拆页。')
+    box = slide.shapes.add_textbox(inch(x), inch(y), inch(w), inch(h))
+    tf = box.text_frame
+    tf.margin_top = tf.margin_bottom = tf.margin_left = tf.margin_right = 0
+    tf.auto_size = MSO_AUTO_SIZE.NONE
+    tf.word_wrap = False
+    tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+    for i, line in enumerate(lines):
+        p = tf.add_paragraph() if i else tf.paragraphs[0]
+        p.alignment = PP_ALIGN.CENTER if center else PP_ALIGN.LEFT
+        p.space_after = p.space_before = Pt(0)
+        p.line_spacing = Pt(size * 1.36)
+        run = p.add_run()
+        run.text = line
+        f = run.font
+        f.name, f.size, f.bold = font, Pt(size), bold
+        f.color.rgb = rgb(color)
+        props = run._r.get_or_add_rPr()
+        props.set('lang', 'zh-CN')
+        ea = OxmlElement('a:ea')
+        ea.set('typeface', font)
+        props.append(ea)
+    return box
+
+
+def photo(slide, path, w, h):
+    with Image.open(path) as im:
+        ratio = im.width / im.height
+    pic = slide.shapes.add_picture(str(path), 0, 0, inch(w), inch(h))
+    if ratio > w / h:
+        pic.crop_left = pic.crop_right = (1 - w / h / ratio) / 2
+    else:
+        pic.crop_top = pic.crop_bottom = (1 - ratio * h / w) / 2
+
+
+def draw(slide, page, style, w, root):
+    title = page['title']
+    body = page.get('body', '')
+    if not isinstance(title, str) or not title.strip() or not isinstance(body, str):
+        raise ValueError('标题需为非空文本，正文需为文本。')
+    if style != 'dv' and 'stamp' in page:
+        raise ValueError('时间戳仅适用于 dv。')
+    if style == 'desktop' and 'image' in page:
+        raise ValueError('desktop 不接收图片。')
+    if 'image' in page:
+        path = (root / page['image']).resolve()
+        if not path.is_relative_to(root) or path.suffix.lower() not in ('.jpg', '.jpeg', '.png'):
+            raise ValueError('照片必须是输入文件所在目录或子目录中的 JPG / PNG。')
+        photo(slide, path, w, 7.5)
+    bg = slide.background.fill
+    if style == 'school':
+        bg.gradient()
+        bg.gradient_angle = 270
+        for stop, color in zip(bg.gradient_stops, ('76C9FF', 'F8FFFF')):
+            stop.color.rgb = rgb(color)
+        heading = label(slide, title, .45, 1.05 if body else 2.65, w-.9, 1.6,
+                        48, 'SimHei', '123788', True, True)
+        props = heading.text_frame.paragraphs[0].runs[0]._r.get_or_add_rPr()
+        effects = OxmlElement('a:effectLst')
+        shade = OxmlElement('a:outerShdw')
+        shade.attrib.update({'blurRad':'0', 'dist':'30000', 'dir':'2700000'})
+        ink = OxmlElement('a:srgbClr')
+        ink.set('val', 'FAFFFF')
+        shade.append(ink)
+        effects.append(shade)
+        props.insert_element_before(effects, 'a:latin')
+        label(slide, body, .7, 2.85, w-1.4, 3.55, 29, 'KaiTi', '133665', True)
+    elif style == 'desktop':
+        bg.solid()
+        bg.fore_color.rgb = rgb('008080')
+        panel(slide, .74, 1.26, w-1.48, 4.98, 'C0C0C0', 'FFFFFF')
+        panel(slide, .81, 1.34, w-1.62, .57, '000080')
+        label(slide, title, .96, 1.35, w-2.53, .55, 21, 'SimHei', 'FFFFFF', bold=True)
+        panel(slide, w-1.31, 1.44, .36, .36, 'C0C0C0', 'FFFFFF')
+        label(slide, '×', w-1.31, 1.44, .36, .36, 17, 'Arial', '000000', True)
+        panel(slide, .91, 2.05, w-1.82, 3.99, 'FFFFFA', '717171')
+        label(slide, body, 1.17, 2.22, w-2.34, 3.55, 24, 'SimSun', '181818')
+    elif style == 'dv':
+        if not page.get('image'):
+            raise ValueError('dv 需要本地照片 image，不能用空白页代替。')
+        if page.get('stamp'):
+            panel(slide, .4, .38, 3.55, .52, '161918')
+            label(slide, page['stamp'], .48, .39, 3.39, .5, 18, 'Courier New', 'FFAD58')
+        panel(slide, 0, 5.62, w, 1.88, '111918')
+        label(slide, title, .5, 5.69, w-1, .72, 26, 'SimSun', 'FFFFFF', True)
+        label(slide, body, .5, 6.45, w-1, .91, 20, 'SimSun', 'F5F4DF', True)
+    else:
+        raise ValueError('未知风格 ' + str(style))
+
+
+def render(source, output, override=None):
+    source, output = Path(source).resolve(), Path(output)
+    data = json.loads(source.read_text(encoding='utf-8-sig'))
+    if set(data) - {'slides', 'style', 'ratio'} or not isinstance(data.get('slides'), list) or not data['slides']:
+        raise ValueError('检查顶层字段，slides 应为非空数组。')
+    if output.suffix.lower() != '.pptx':
+        raise ValueError('输出扩展名应为 .pptx')
+    ratio = data.get('ratio', '4:3')
+    w = {'4:3': 10, '16:9': 40/3}[ratio]
+    deck = Presentation()
+    deck.slide_width, deck.slide_height = inch(w), inch(7.5)
+    for i, page in enumerate(data['slides'], 1):
+        try:
+            if not isinstance(page, dict) or set(page) - {'title','body','image','stamp','style'}:
+                raise ValueError('检查页面字段。')
+            style = override or page.get('style', data.get('style', 'school'))
+            draw(deck.slides.add_slide(deck.slide_layouts[6]), page, style, w, source.parent)
+        except (KeyError, TypeError, ValueError, OSError) as exc:
+            raise ValueError(f'第 {i} 页 {exc}') from exc
+    with output.open('xb') as stream:
+        deck.save(stream)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('source')
+    parser.add_argument('output')
+    parser.add_argument('--style', choices=STYLES)
+    args = parser.parse_args()
+    render(args.source, args.output, args.style)

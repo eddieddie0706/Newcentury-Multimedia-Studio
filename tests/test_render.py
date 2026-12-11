@@ -1,0 +1,75 @@
+import json
+import uuid
+import unittest
+from pathlib import Path
+
+from PIL import Image
+from pptx import Presentation
+from pptx.enum.shapes import MSO_SHAPE_TYPE
+from scripts.render import render
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class Smoke(unittest.TestCase):
+    def setUp(self):
+        self.root = ROOT / 'out' / uuid.uuid4().hex
+        self.root.mkdir(parents=True)
+        self.addCleanup(self.clean_files)
+        self.src = self.root / 'source.json'
+        self.out = self.root / 'out.pptx'
+
+    def clean_files(self):
+        for file in self.root.iterdir():
+            file.unlink()
+        self.root.rmdir()
+
+    def write(self, page):
+        self.src.write_text(json.dumps({'ratio':'16:9', 'slides':[page]}), encoding='utf-8')
+
+    def test_example(self):
+        src = ROOT / 'examples/summer.json'
+        spec = json.loads(src.read_text(encoding='utf-8'))
+        for style in ('school', 'desktop'):
+            out = self.root / (style + '.pptx')
+            render(src, out, style)
+            deck = Presentation(out)
+            self.assertEqual(len(deck.slides), len(spec['slides']))
+            for slide, item in zip(deck.slides, spec['slides']):
+                texts = [s.text for s in slide.shapes if s.has_text_frame]
+                for key in ('title', 'body'):
+                    self.assertIn(item[key], texts)
+                for s in slide.shapes:
+                    self.assertGreaterEqual(min(s.left, s.top), 0)
+                    self.assertLessEqual(s.left + s.width, deck.slide_width + 2)
+                    self.assertLessEqual(s.top + s.height, deck.slide_height + 2)
+            with self.assertRaises(FileExistsError):
+                render(src, out, style)
+
+    def test_photo(self):
+        Image.new('RGB', (100, 80), 'gray').save(self.root / 'test.jpg')
+        for style in ('school', 'dv'):
+            self.write({'style':style, 'title':'测试', 'image':'test.jpg', 'body':'日期 2026-12-09'})
+            out = self.root / (style + '.pptx')
+            render(self.src, out)
+            deck = Presentation(out)
+            self.assertAlmostEqual(deck.slide_width/deck.slide_height,16/9)
+            pic = deck.slides[0].shapes[0]
+            self.assertEqual(pic.shape_type, MSO_SHAPE_TYPE.PICTURE)
+            self.assertGreater(pic.crop_top, 0)
+
+    def test_missing_image(self):
+        self.write({'style':'dv','title':'测试'})
+        with self.assertRaisesRegex(ValueError,'照片'):
+            render(self.src, self.out)
+        self.assertFalse(self.out.exists())
+
+    def test_long_text(self):
+        self.write({'title':'测试', 'body':'长文本'*100})
+        with self.assertRaisesRegex(ValueError,'拆页'):
+            render(self.src, self.out)
+
+    def test_unknown_field(self):
+        self.write({'title':'测试','notes':'不可遗漏'})
+        with self.assertRaisesRegex(ValueError,'字段'):
+            render(self.src, self.out)
