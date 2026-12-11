@@ -5,7 +5,7 @@ description: Create or restyle editable 4:3 Chinese school presentations in the 
 
 # 中式梦核 PPT
 
-把内容放进一个可信的生活场景。开始前读 references/direction.md。用户给的年代、地域、照片和业务约束优先。
+开始前先读[设计宣言](DESIGN_PHILOSOPHY.md)，再读[校园课件设计指南](references/direction.md)。把内容放进一个可信的课堂场景。用户给的年代、地域、照片和业务约束优先。
 
 ## 固定画幅
 
