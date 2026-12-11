@@ -133,8 +133,8 @@ def render(source, output, override=None):
         raise ValueError('检查顶层字段，slides 应为非空数组。')
     if output.suffix.lower() != '.pptx':
         raise ValueError('输出扩展名应为 .pptx')
-    ratio = data.get('ratio', '4:3')
-    w = {'4:3': 10, '16:9': 40/3}[ratio]
+    # Accept the legacy ratio field for compatibility, but always design for 4:3.
+    w = 10
     deck = Presentation()
     deck.slide_width, deck.slide_height = inch(w), inch(7.5)
     for i, page in enumerate(data['slides'], 1):

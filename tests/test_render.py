@@ -34,6 +34,7 @@ class Smoke(unittest.TestCase):
             out = self.root / (style + '.pptx')
             render(src, out, style)
             deck = Presentation(out)
+            self.assertEqual(deck.slide_width * 3, deck.slide_height * 4)
             self.assertEqual(len(deck.slides), len(spec['slides']))
             for slide, item in zip(deck.slides, spec['slides']):
                 texts = [s.text for s in slide.shapes if s.has_text_frame]
@@ -46,6 +47,23 @@ class Smoke(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 render(src, out, style)
 
+    def test_legacy_widescreen_request_always_outputs_four_three(self):
+        for style in ('school', 'desktop', 'dv'):
+            with self.subTest(style=style):
+                page = {'style':style, 'title':'测试'}
+                if style == 'dv':
+                    Image.new('RGB', (160, 90), 'gray').save(self.root / 'wide.jpg')
+                    page['image'] = 'wide.jpg'
+                self.write(page)
+                out = self.root / (style + '.pptx')
+                render(self.src, out)
+                deck = Presentation(out)
+                self.assertEqual((deck.slide_width, deck.slide_height), (9144000, 6858000))
+                if style == 'dv':
+                    pic = deck.slides[0].shapes[0]
+                    self.assertAlmostEqual(pic.crop_left, 0.125)
+                    self.assertAlmostEqual(pic.crop_right, 0.125)
+
     def test_photo(self):
         Image.new('RGB', (100, 80), 'gray').save(self.root / 'test.jpg')
         for style in ('school', 'dv'):
@@ -53,7 +71,7 @@ class Smoke(unittest.TestCase):
             out = self.root / (style + '.pptx')
             render(self.src, out)
             deck = Presentation(out)
-            self.assertAlmostEqual(deck.slide_width/deck.slide_height,16/9)
+            self.assertEqual(deck.slide_width * 3, deck.slide_height * 4)
             pic = deck.slides[0].shapes[0]
             self.assertEqual(pic.shape_type, MSO_SHAPE_TYPE.PICTURE)
             self.assertGreater(pic.crop_top, 0)

@@ -1,6 +1,6 @@
 # Chinese Dreamcore PPT · 放学以后
 
-给 AI 助手的中式梦核演示设计指南，附可独立运行的短文本 PowerPoint 生成器。项目名为 chinese-dreamcore-ppt。默认 4:3，支持 16:9。
+给 AI 助手的中式梦核演示设计指南，附可独立运行的短文本 PowerPoint 生成器。项目名为 chinese-dreamcore-ppt。所有课件固定输出为 4:3（10 × 7.5 英寸）。旧版 JSON 中的 ratio 字段仍可读取，但不会改变画幅。
 
 同一句“请最后离开的同学关好窗户。”放在两种不同的媒介里。
 

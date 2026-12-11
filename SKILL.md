@@ -5,7 +5,11 @@ description: Create or redesign editable PowerPoint slides in Chinese Dreamcore,
 
 # 中式梦核 PPT
 
-把内容放进一个可信的生活场景。开始前读 references/direction.md。用户给的年代、地域、照片、比例和业务约束优先。
+把内容放进一个可信的生活场景。开始前读 references/direction.md。用户给的年代、地域、照片和业务约束优先。
+
+## 固定画幅
+
+新建和改造课件都只输出 4:3（10 × 7.5 英寸），不提供画幅选项。原稿为宽屏时，在副本上按 4:3 重新排版。宽幅内容可以上下排列或拆页，保持图片比例和图表信息完整。禁止横向压扁、裁掉正文或把整页缩小加黑边。交付前检查实际输出宽高比。
 
 ## 先读内容
 
@@ -20,6 +24,6 @@ description: Create or redesign editable PowerPoint slides in Chinese Dreamcore,
 ## 生成与验收
 
 - 按 examples/summer.json 写 UTF-8 JSON。相对路径以 JSON 目录为基准。用本技能目录下的 python scripts/render.py 输入.json 输出.pptx。依赖见 requirements.txt。已有输出不会被覆盖。
-- 默认 4:3。用户要求宽屏时在顶层写 "ratio": "16:9"。逐页可写 style、title、body、image、stamp。时间戳只用已知信息或明确虚构的示例。图片用可合法使用的本地素材，原图保留。禁止下载来源不明的素材或调用外部服务传送原稿。
+- 逐页可写 style、title、body、image、stamp。时间戳只用已知信息或明确虚构的示例。图片用可合法使用的本地素材，原图保留。禁止下载来源不明的素材或调用外部服务传送原稿。
 - 逐页核对人名、金额、日期、单位、脚注和否定词。把输出渲染成缩略图看节奏，再看原尺寸。检查替代字体、裁切、行尾标点、窗口边缘和图片暗部文字。无渲染环境时说明只做了结构检查。
 - 交付可编辑文件，简述采用的媒介与仍需确认的素材。只有用户要设计方案时才单独交付方案。
