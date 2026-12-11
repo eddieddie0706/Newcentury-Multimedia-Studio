@@ -27,6 +27,18 @@ python scripts/render.py examples/classroom.json lesson.pptx
 
 可以用普通讲解页、浅黄底朗读页和深蓝底结束页组织内容。需要风景背景时使用 `scenery`，图片路径相对于 JSON 文件所在目录。想试试自己的内容，可以从 [课堂示例 JSON](examples/classroom.json) 开始改。
 
+### 动态 GIF 样例
+
+[《地球在转动》PPTX](examples/gif-demo.pptx) 的右上角嵌入了 36 帧的循环 GIF。下载后用桌面版 PowerPoint 进入幻灯片放映，即可查看转动效果。[微软放映说明](https://support.microsoft.com/en-us/powerpoint/add-an-animated-gif-to-a-slide)
+
+在仓库根目录运行下面的命令重现样例。校园版的 `clipart` 接受 GIF，`tr` 是右上角，路径以 JSON 所在目录为准。[样例 JSON](examples/gif-demo.json)
+
+```sh
+python scripts/render.py examples/gif-demo.json earth.pptx
+```
+
+样例保留了 Christian Janoff 制作的 GIF 原文件。Wikimedia Commons 将它列为公有领域。[GIF 原文件](examples/globe.gif) · [来源及许可](https://commons.wikimedia.org/wiki/File:Globe.gif)
+
 ## 设计参考
 
 - 了解项目从哪里来，以及风景照、艺术字和逐次出现怎样配合讲解。[设计宣言](DESIGN_PHILOSOPHY.md)

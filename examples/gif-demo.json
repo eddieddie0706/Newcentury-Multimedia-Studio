@@ -1,0 +1,10 @@
+{
+  "style": "school",
+  "slides": [
+    {
+      "title": "地球在转动",
+      "body": "看一看，陆地怎样转到眼前。\n想一想，转一圈后会看到什么？",
+      "clipart": {"tr": "globe.gif"}
+    }
+  ]
+}
