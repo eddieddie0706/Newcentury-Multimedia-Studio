@@ -1,6 +1,12 @@
 # 多媒体演示大师 2003 · 校园电教版
 
-**技术有限，热情无限。** 第一版从小学多媒体公开课开始。[读一读我们的设计宣言](DESIGN_PHILOSOPHY.md)
+**技术有限，热情无限。** 从小学公开课到中学语文、理科探究和教师汇报。[设计宣言](DESIGN_PHILOSOPHY.md)及[设计判断指南](references/design-decisions.md)
+
+公开版使用原创示例和来源许可明确的素材。原课件、截图、录屏以及从原件提取的素材保留在本地研究资料中。发布时检查仓库历史、示例文件和下载附件。
+
+## 一节课可以有几种样子
+
+运行 `python scripts/render.py examples/classroom.json lesson.pptx`，试读一节《把放学写具体》。校园页的 layout 可选 classic（旧版渐变）、reading（浅黄底范文）、plain（白底红题）、closing（蓝底黄字）或 scenery（自备照片配红蓝字）。省略时沿用 classic。若要试风景页，给示例的提问页设置 `"layout":"scenery","image":"湖边.jpg"`，并把照片放在 JSON 旁。先检查背景明暗是否适合文字。长文超出一页时脚本会提示拆页，请在段落处手动拆分。
 
 给 AI 助手的中式梦核演示设计指南，附可独立运行的短文本 PowerPoint 生成器。项目名为 chinese-dreamcore-ppt。所有课件固定输出为 4:3（10 × 7.5 英寸）。旧版 JSON 中的 ratio 字段仍可读取，但不会改变画幅。
 

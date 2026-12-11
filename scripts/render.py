@@ -90,11 +90,49 @@ def school_clipart(slide, items, root):
         pic.name = f'clipart-{slot}-{path.stem}'
 
 
+def classroom_layout(slide, page, layout, w):
+    """Use editable text and the same fixed 4:3 margins as school_clipart."""
+    title, body = page['title'], page.get('body', '')
+    if layout == 'closing':
+        label(slide, title, .45, 1.35 if body else 2.55, w-.9, 2.1,
+              68, 'SimHei', 'FFFF00', True, True)
+        label(slide, body, .45, 3.85, w-.9, 2.1, 60, 'SimHei', 'FFFF00', True, True)
+        return
+    if layout == 'scenery':
+        label(slide, title, .5, 1.1 if body else 2.5, w-1, 1.7,
+              40, 'SimHei', 'D00000', True, True)
+        label(slide, body, .7, 2.9, w-1.4, 3.5, 28, 'KaiTi', '000099', True, True)
+        return
+    label(slide, title, .55, 1.05, w-1.1, 1, 34, 'SimHei', 'C00000', False, True)
+    # Keep the source string intact. Wrap CJK conservatively for the available width.
+    lines = []
+    for paragraph in body.split('\n'):
+        while len(paragraph) > 26:
+            cut = 26
+            while cut > 1 and (paragraph[cut] in '，。；：？！、”）》」' or
+                               paragraph[cut-1] in '（“《「'):
+                cut -= 1
+            lines.append(paragraph[:cut])
+            paragraph = paragraph[cut:]
+        lines.append(paragraph)
+    label(slide, '\n'.join(lines), .55, 2.1, w-1.1, 4.3, 23,
+          'SimSun' if layout == 'reading' else 'SimHei', '161616')
+
+
 def draw(slide, page, style, w, root):
     title = page['title']
     body = page.get('body', '')
     if not isinstance(title, str) or not title.strip() or not isinstance(body, str):
         raise ValueError('标题需为非空文本，正文需为文本。')
+    layout = page.get('layout', 'classic')
+    if 'layout' in page and style != 'school':
+        raise ValueError('layout 仅适用于校园课件。')
+    if layout not in ('classic', 'plain', 'reading', 'scenery', 'closing'):
+        raise ValueError('未知校园版式。')
+    if layout == 'scenery' and not page.get('image'):
+        raise ValueError('风景页需要 image。')
+    if layout in ('plain', 'reading', 'closing') and 'image' in page:
+        raise ValueError('纯色版式不支持背景照片，请改用 scenery 或 classic。')
     if style != 'school' and 'clipart' in page:
         raise ValueError('clipart 仅适用于校园课件。')
     if style != 'dv' and 'stamp' in page:
@@ -109,6 +147,13 @@ def draw(slide, page, style, w, root):
     bg = slide.background.fill
     if style == 'school':
         school_clipart(slide, page.get('clipart', {}), root)
+        if layout != 'classic':
+            if layout != 'scenery':
+                bg.solid()
+                bg.fore_color.rgb = rgb({'plain':'FFFFFF', 'reading':'FFFAC6',
+                                          'closing':'0000BB'}[layout])
+            classroom_layout(slide, page, layout, w)
+            return
         bg.gradient()
         bg.gradient_angle = 270
         for stop, color in zip(bg.gradient_stops, ('76C9FF', 'F8FFFF')):
@@ -161,7 +206,7 @@ def render(source, output, override=None):
     deck.slide_width, deck.slide_height = inch(w), inch(7.5)
     for i, page in enumerate(data['slides'], 1):
         try:
-            if not isinstance(page, dict) or set(page) - {'title','body','image','stamp','style','clipart'}:
+            if not isinstance(page, dict) or set(page) - {'title','body','image','stamp','style','clipart','layout'}:
                 raise ValueError('检查页面字段。')
             style = override or page.get('style', data.get('style', 'school'))
             draw(deck.slides.add_slide(deck.slide_layouts[6]), page, style, w, source.parent)

@@ -97,6 +97,23 @@ class Smoke(unittest.TestCase):
             self.assertLessEqual(pic.left + pic.width, deck.slide_width)
             self.assertLessEqual(pic.top + pic.height, deck.slide_height)
 
+    def test_classroom_sequence(self):
+        render(ROOT / 'examples/classroom.json', self.out)
+        deck = Presentation(self.out)
+        self.assertEqual(len(deck.slides), 6)
+        self.assertEqual(str(deck.slides[2].background.fill.fore_color.rgb), 'FFFAC6')
+        self.assertEqual(str(deck.slides[4].background.fill.fore_color.rgb), '0000BB')
+        self.assertEqual(deck.slides[5].shapes[0].text, '课后练笔')
+
+    def test_scenery_requires_photo(self):
+        self.write({'layout':'scenery', 'title':'想一想'})
+        with self.assertRaisesRegex(ValueError, 'image'):
+            render(self.src, self.out)
+        Image.new('RGB', (160, 90), 'white').save(self.root / 'lake.jpg')
+        self.write({'layout':'scenery', 'title':'想一想', 'image':'lake.jpg'})
+        render(self.src, self.out)
+        self.assertEqual(Presentation(self.out).slides[0].shapes[1].text, '想一想')
+
     def test_missing_image(self):
         self.write({'style':'dv','title':'测试'})
         with self.assertRaisesRegex(ValueError,'照片'):
