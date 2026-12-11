@@ -6,32 +6,36 @@
 
 **用千禧年前后校园课件的手法，把你的材料做成可编辑的 4:3 PowerPoint。** 给 AI 助手一篇文章、一组产品资料，或者一份要改的旧 PPT，都可以从这里开始。
 
-[下载《地球在转动》PPTX](examples/gif-demo.pptx) · [看一页校园课件](examples/school.png) · [读设计哲学](DESIGN_PHILOSOPHY.md)
+![《下午第二节课》实际幻灯片预览](examples/afternoon-class.gif)
 
-![校园课件样例的实际页面](examples/school.png)
+*《下午第二节课》封面放映效果。空教室是为这套课件生成的场景，黑板上的题字可以改，窗边的八帧蝴蝶可以单独拖走。后两页是浅黄底的听写练习和蓝底黄字的下课页。*
+
+[下载《下午第二节课》可编辑 PPTX](examples/afternoon-class.pptx) · [试播循环 GIF](examples/gif-demo.pptx) · [读设计随笔](DESIGN_PHILOSOPHY.md)
 
 ## 给其他 AI 助手使用
 
-把仓库链接和原稿一起交给能读取项目文件、制作 PPTX 的 Agent。访问私有仓库需要读取权限，也可以直接给它完整项目 ZIP。解压或克隆后，复制下面这段，换掉听众和用途。
+这是公开仓库。把原稿和下面的请求一起发给 Agent。美术与制作要求集中在一份文件里，可以直接读取 UTF-8 原文。需要脚本和素材时下载完整 ZIP，解压后从包含 `SKILL.md` 的目录运行。[直接读取 SKILL.md](https://raw.githubusercontent.com/eddieddie0706/Newcentury-Multimedia-Studio/main/SKILL.md) · [下载完整项目 ZIP](https://codeload.github.com/eddieddie0706/Newcentury-Multimedia-Studio/zip/refs/heads/main)
 
 ```text
-请读仓库根目录的 SKILL.md。用「多媒体演示大师 2003」把附件做成一份给经销商看的产品介绍。
+请先读取项目的制作规范（UTF-8 纯文本）
+https://raw.githubusercontent.com/eddieddie0706/Newcentury-Multimedia-Studio/main/SKILL.md
+
+用「多媒体演示大师 2003」把附件做成一份给经销商看的产品介绍。
 保留产品名、参数和单位。两款车放在同一页比较，用红箭头指出接口位置。
 输出可编辑的 4:3 PPTX。如果附件已经是 PPT，请在副本上改，保留原有图表、备注和附录。
 ```
 
+如果 Agent 报告“抓取为空”，先让它打开上面的纯文本链接。只想了解画风，读这一份就够了。需要在没有 Git 的机器上运行示例，下载 ZIP 并解压即可。
+
 也可以只试一节作文课：“请用浅黄底宋体排出这段范文，让大家先读完。下一次点击，再圈出最能让人听见放学铃声的那个词。”
 
-## 这页该怎么做
+## 选一个入口
 
-| 这一页要做什么 | 具体做法 |
+| 你手上的材料 | 从这里开始 |
 |---|---|
-| 报出题目 | 风景 JPEG 铺底，标题里挑一个短词做艺术字。试试整组上弧、渐变填充或深色硬阴影，其余字照常排。 |
-| 让人读完一段话 | 用常规宋体，按原段落换行。浅黄底上可以放整段范文，教师点拨另起一行红字。原文长就拆页。 |
-| 讲清产品或流程 | 实物照片、名称、箭头分别放。照片保留原比例，数据带单位。箭头指到具体部件，讲到哪一步，再揭示那一步。 |
-| 给画面留点动静 | 封面角落可以放一只循环 GIF。答案和标注跟随讲解者的点击。放映时留几秒，让听众先看清。 |
-
-同一张花边底图可以连用四页，下一页也可以突然换成一张铺满屏幕的照片。怎么换，取决于观众接下来要读字、看图，还是等一个答案。[更多设计判断](references/design-decisions.md)
+| 一份旧 PPT，想改成校园电教风 | 把文件和听众交给 Agent，按 [SKILL.md](SKILL.md) 在副本上改。 |
+| 想先看样子，动手换掉文字或照片 | 下载[阶梯教室样张](examples/afternoon-class.pptx)，直接编辑。 |
+| 几段文字和几张图，想自己生成 | 在下面的课堂 JSON 里换内容，运行脚本。 |
 
 ## 在本地跑第一个例子
 
