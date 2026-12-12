@@ -24,8 +24,8 @@ class Smoke(unittest.TestCase):
             file.unlink()
         self.root.rmdir()
 
-    def write(self, page):
-        self.src.write_text(json.dumps({'ratio':'16:9', 'slides':[page]}), encoding='utf-8')
+    def write(self, page, ratio='4:3'):
+        self.src.write_text(json.dumps({'ratio':ratio, 'slides':[page]}), encoding='utf-8')
 
     def test_example(self):
         src = ROOT / 'examples/summer.json'
@@ -47,7 +47,12 @@ class Smoke(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 render(src, out, style)
 
-    def test_legacy_widescreen_request_always_outputs_four_three(self):
+    def test_ratio_rejects_widescreen(self):
+        for ratio in ('16:9', None, 43, ''):
+            self.write({'title':'测试'}, ratio)
+            with self.assertRaisesRegex(ValueError, '4:3'):
+                render(self.src, self.out)
+            self.assertFalse(self.out.exists())
         for style in ('school', 'desktop', 'dv'):
             with self.subTest(style=style):
                 page = {'style':style, 'title':'测试'}
