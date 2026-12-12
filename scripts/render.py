@@ -120,21 +120,40 @@ def photo(slide, path, w, h):
 
 
 def school_clipart(slide, items, root):
-    # Keep the four stickers inside the clear margins above and below the text.
     corners = {'tl': (0.1, 0.05), 'tr': (8.3, 0.05),
                'bl': (0.1, 6.5), 'br': (8.3, 6.5)}
-    if not isinstance(items, dict) or set(items) - corners.keys():
-        raise ValueError('clipart 只接受 tl、tr、bl、br 四个位置。')
-    for slot, filename in items.items():
+    if not isinstance(items, dict):
+        raise ValueError('clipart 只接受 tl、tr、bl、br 角标或自定义位置对象。')
+    for slot, item in items.items():
+        custom = isinstance(item, dict)
+        if custom:
+            if set(item) != {'src', 'x', 'y'}:
+                raise ValueError('clipart 自定义位置需要且仅接受 src、x、y。')
+            filename, x, y = item['src'], item['x'], item['y']
+            if type(x) not in (int, float) or type(y) not in (int, float):
+                raise ValueError('clipart 坐标须为数字。')
+            if not (0 <= x <= 10 and 0 <= y <= 7.5):
+                raise ValueError('clipart 坐标超出 4:3 画幅。')
+        else:
+            if slot not in corners:
+                raise ValueError('clipart 只接受 tl、tr、bl、br 四个位置。')
+            filename = item
+        if not isinstance(filename, str):
+            raise ValueError('剪贴画路径须为文本。')
         path = (root / filename).resolve()
         if not path.is_relative_to(root) or path.suffix.lower() not in ('.jpg', '.jpeg', '.gif', '.bmp', '.png'):
             raise ValueError('剪贴画须为输入目录内的 JPG、PNG、GIF 或 BMP。')
         with Image.open(path) as im:
             scale = min(1.6 / im.width, 0.95 / im.height)
             w, h = im.width * scale, im.height * scale
-        x, y = corners[slot]
-        pic = slide.shapes.add_picture(str(path), inch(x + (1.6-w)/2),
-                                       inch(y + (0.95-h)/2), inch(w), inch(h))
+        if custom:
+            if x + w > 10 or y + h > 7.5:
+                raise ValueError('clipart 坐标超出 4:3 画幅。')
+        else:
+            x, y = corners[slot]
+            x += (1.6-w)/2
+            y += (0.95-h)/2
+        pic = slide.shapes.add_picture(str(path), inch(x), inch(y), inch(w), inch(h))
         pic.name = f'clipart-{slot}-{path.stem}'
 
 

@@ -193,3 +193,28 @@ class Smoke(unittest.TestCase):
         self.write({'style':'desktop','title':'提问','on_click':['title']})
         with self.assertRaisesRegex(ValueError, '校园'):
             render(self.src, self.out)
+
+    def test_positioned_clipart(self):
+        Image.new('RGB', (80, 40)).save(self.root / 'sun.png')
+        self.write({'title':'太阳', 'clipart':{'pos1':{'src':'sun.png','x':5.2,'y':0.4},
+                                               'tr':'sun.png'}, 'on_click':['clipart']})
+        render(self.src, self.out)
+        slide = Presentation(self.out).slides[0]
+        pic = slide.shapes[0]
+        self.assertEqual((pic.left, pic.top), (4754880, 365760))
+        self.assertEqual(pic.name, 'clipart-pos1-sun')
+        self.assertEqual(slide._element.xpath('.//p:spTgt/@spid'),
+                         [str(slide.shapes[i].shape_id) for i in (0, 1)])
+
+    def test_invalid_position(self):
+        Image.new('RGB', (80, 40)).save(self.root / 'sun.png')
+        pos = {'src':'sun.png', 'x':0, 'y':0}
+        for field in pos:
+            self.write({'title':'太阳', 'clipart':{'a':{k:v for k,v in pos.items() if k != field}}})
+            with self.assertRaisesRegex(ValueError, 'src、x、y'):
+                render(self.src, self.out)
+        for changes, error in [({'x':9}, '超出'), ({'y':7}, '超出'), ({'x':-1}, '超出'),
+                               ({'y':False}, '数字'), ({'src':'../sun.png'}, '输入目录')]:
+            self.write({'title':'太阳', 'clipart':{'a':{**pos, **changes}}})
+            with self.assertRaisesRegex(ValueError, error):
+                render(self.src, self.out)
