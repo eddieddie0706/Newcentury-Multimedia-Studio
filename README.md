@@ -12,6 +12,16 @@
 
 [下载《明天，我们毕业》可编辑 PPTX](examples/afternoon-class.pptx) · [试播循环 GIF](examples/gif-demo.pptx) · [读设计随笔](DESIGN_PHILOSOPHY.md)
 
+## 第一次上微机课
+
+![翻书](assets/clipart/book.gif) ![花束](assets/clipart/flowers.gif) ![小电脑](assets/clipart/computer.gif) ![笑脸太阳](assets/clipart/sun.gif) ![星光](assets/clipart/stars.gif) ![红箭头](assets/clipart/arrow.gif) ![蝴蝶](assets/clipart/butterfly.gif)
+
+“老师按了一下开关，一排排小屏幕，像开花似的，一朵一朵亮了起来。”
+
+下载课件，从第三页开始放映。点一下鼠标，留意哪台小电脑最先亮起来。五页课件用到了百叶窗、棋盘、展开和溶解切换。上面七个 GIF 随项目提供，可以离线使用。
+
+[下载《第一次上微机课》](examples/motion.pptx) · [查看逐页动画设置](examples/motion.json) · [打开剪贴画目录](assets/clipart)
+
 ## 让 AI 助手制作或修改 PPT
 
 **推荐使用完整项目。** 将下面这段话和你的材料一起发给助手。项目里有制作规范、可编辑的课件样张、GIF 素材和生成脚本。助手先读 `SKILL.md`，再按任务取用文件。
@@ -20,7 +30,8 @@
 请下载并解压「多媒体演示大师 2003 · 校园电教版」完整项目。
 https://codeload.github.com/eddieddie0706/Newcentury-Multimedia-Studio/zip/refs/heads/main
 
-先读根目录的 SKILL.md，再看 examples/afternoon-class.pptx 的版式和放映节奏。
+先读根目录的 SKILL.md，参考 examples/afternoon-class.pptx 的版式和 examples/motion.json 的放映顺序。
+根据内容挑选实物图和内置剪贴画，让讲解分步展开，在章节变化处安排转场。
 请按这种风格处理我提供的材料，交付可编辑的 4:3 PPTX。
 
 如果是文字或图片，请按内容设计新课件，按需使用 scripts/render.py 和随附素材。
@@ -49,12 +60,13 @@ https://codeload.github.com/eddieddie0706/Newcentury-Multimedia-Studio/zip/refs/
 
 ## 在本地生成课件
 
-解压项目 ZIP，在包含 `SKILL.md` 的目录运行以下命令。两个示例分别生成六页作文课《把放学写具体》和一页带旋转地球的《地球在转动》。再次运行时请换个输出文件名。
+解压项目 ZIP，在包含 `SKILL.md` 的目录运行以下命令。三个示例分别生成《把放学写具体》《地球在转动》和《第一次上微机课》。再次运行时请换个输出文件名。
 
 ```sh
 python -m pip install -r requirements.txt
 python scripts/render.py examples/classroom.json lesson.pptx
 python scripts/render.py examples/gif-demo.json earth.pptx
+python scripts/render.py examples/motion.json motion.pptx
 ```
 
 **改内容**　复制[课堂示例 JSON](examples/classroom.json)，替换标题和正文。下面的例子演示波浪艺术字、双色渐变、自由定位和点击出现。把它存为 `examples/quiz.json`，与 `globe.gif` 放在一起，再运行 `python scripts/render.py examples/quiz.json quiz.pptx`。
@@ -76,6 +88,8 @@ python scripts/render.py examples/gif-demo.json earth.pptx
 
 **试动图**可以直接打开[现成的 PPTX](examples/gif-demo.pptx)，用桌面版 PowerPoint 从当前页放映。右上角嵌入了完整的 36 帧 GIF。在 [JSON](examples/gif-demo.json) 里，`clipart.tr` 指定右上角，素材路径相对于 JSON 文件。[地球原图与公有领域说明](https://commons.wikimedia.org/wiki/File:Globe.gif) · [微软放映说明](https://support.microsoft.com/en-us/powerpoint/add-an-animated-gif-to-a-slide)
 
+**换一张剪贴画**　在 JSON 里试试 `"clipart":{"bl":"@flowers","tr":"@computer"}`。给这一页加上 `"transition":"blinds"` 和 `"on_click":[{"target":"clipart:tr","effect":"box"},"body"]`，翻页时百叶窗展开，花束先留在左下角。点一下显示小电脑，再点一下显示正文。[查看全部效果和参数](SKILL.md)
+
 ## 光盘盒上的小字
 
 项目起名时，草稿上写过「多媒体课件制作大师」，还给想象中的光盘排过一套版名，从「V1.0 标准版」「V2.0 豪华增强版」，一路排到「V3.0 新世纪典藏版」和「V2008 奥运特别版」。今天打开的是**校园电教版**。当初想给工作室刻一张素材盘的念头，也留下了一份可以翻的目录。[新世纪多媒体素材库 · 第一辑](assets/research/gallery.html)
@@ -91,5 +105,5 @@ New Century Multimedia Studio
 ## 版权与许可
 
 - 项目代码采用 [MIT 许可](LICENSE)。
-- `README.md`、`DESIGN_PHILOSOPHY.md`、`SKILL.md` 及 `examples/afternoon-class.pptx` 内嵌的原创美术（蝴蝶、向日葵、太阳）采用 [CC BY-SA 4.0 署名－相同方式共享许可](https://creativecommons.org/licenses/by-sa/4.0/)。
+- `README.md`、`DESIGN_PHILOSOPHY.md`、`SKILL.md` 及 `examples/afternoon-class.pptx` 内嵌的原创美术（蝴蝶、向日葵、太阳）、`assets/clipart/` 下的原创 GIF 和 `examples/meadow.jpg`采用 [CC BY-SA 4.0 署名－相同方式共享许可](https://creativecommons.org/licenses/by-sa/4.0/)。
 - `examples/globe.gif` 来自 Wikimedia Commons，属于公有领域。[原图与来源说明](https://commons.wikimedia.org/wiki/File:Globe.gif)

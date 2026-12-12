@@ -218,3 +218,49 @@ class Smoke(unittest.TestCase):
             self.write({'title':'太阳', 'clipart':{'a':{**pos, **changes}}})
             with self.assertRaisesRegex(ValueError, error):
                 render(self.src, self.out)
+
+    def test_motion_lesson(self):
+        render(ROOT / 'examples/motion.json', self.out)
+        deck = Presentation(self.out)
+        self.assertEqual(len(deck.slides), 5)
+        for slide, transition in zip(list(deck.slides)[1:], ('blinds', 'checker', 'split', 'dissolve')):
+            xml = slide._element
+            self.assertTrue(xml.xpath(f'./p:transition/p:{transition}'))
+            self.assertTrue(xml.xpath('./p:transition/following-sibling::p:timing'))
+        slide = deck.slides[2]
+        xml = slide._element
+        self.assertEqual(len(xml.xpath('.//p:cTn[@nodeType="clickEffect"]')), 1)
+        self.assertEqual(xml.xpath('.//p:animEffect/@filter'), ['blinds(horizontal)'] * 3)
+        self.assertEqual(xml.xpath('.//p:animEffect//p:cTn/@dur'), ['550'] * 3)
+        delays = xml.xpath('.//p:stCondLst/p:cond/@delay')
+        self.assertEqual(delays[-2:], ['750', '1500'])
+        targets = {str(shape.shape_id):shape.left for shape in slide.shapes}
+        positions = [targets[key] for key in xml.xpath('.//p:animEffect//p:spTgt/@spid')]
+        self.assertLess(positions[1], positions[0])
+        self.assertGreater(positions[2], positions[0])
+        first = deck.slides[0]
+        pc = next(s for s in first.shapes if s.name == 'clipart-pc-computer')
+        self.assertEqual(first._element.xpath('.//p:animEffect//p:spTgt/@spid'), [str(pc.shape_id)])
+        self.assertEqual(pc.image.blob, (ROOT / 'assets/clipart/computer.gif').read_bytes())
+
+    def test_builtin_animation_frames(self):
+        for name in ('book', 'computer', 'flowers', 'sun', 'stars', 'butterfly', 'arrow'):
+            with Image.open(ROOT / 'assets/clipart' / (name + '.gif')) as image:
+                self.assertEqual(image.info['loop'], 0)
+                frames = set()
+                for index in range(image.n_frames):
+                    image.seek(index)
+                    frames.add(image.convert('RGBA').tobytes())
+                self.assertGreater(len(frames), 1, name)
+
+    def test_invalid_motion(self):
+        for settings, error in [({'transition':'bad'}, '切换'),
+                                ({'clipart':{'tr':'@missing'}}, '内置'),
+                                ({'clipart':{'tr':'../bad.gif'}}, '输入目录'),
+                                ({'on_click':[{'target':'title','effect':'bad'}]}, '入场'),
+                                ({'on_click':[{'target':'title','stagger':-1}]}, 'stagger'),
+                                ({'on_click':[{'target':'title','duration':False}]}, 'duration'),
+                                ({'clipart':{'tr':'@sun'},'on_click':['clipart:tr','clipart']}, '重复')]:
+            self.write({'title':'测试', **settings})
+            with self.assertRaisesRegex(ValueError, error):
+                render(self.src, self.out)
