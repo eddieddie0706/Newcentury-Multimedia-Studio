@@ -1,4 +1,5 @@
 # 多媒体演示大师 2003 · 校园电教版
+> 仓库名 Newcentury-Multimedia-Studio · Skill 名 chinese-dreamcore-ppt · 品牌「多媒体演示大师 2003」校园电教版
 
 “下午第二节课，搬凳子，去阶梯教室。”
 
