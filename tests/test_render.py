@@ -264,3 +264,58 @@ class Smoke(unittest.TestCase):
             self.write({'title':'测试', **settings})
             with self.assertRaisesRegex(ValueError, error):
                 render(self.src, self.out)
+
+    def test_new_gif_in_deck(self):
+        from scripts.make_gif import save_gif
+        from PIL import ImageDraw
+
+        frames = []
+        for x in [1, 7, 13]:
+            frame = Image.new('RGBA', (24, 16))
+            draw = ImageDraw.Draw(frame)
+            draw.rectangle((x, 3, x+4, 12), 'red', 'black')
+            frames.append(frame)
+        output = self.root / 'pencil.gif'
+        save_gif(frames, output, [110, 140, 350], colors=4)
+        with Image.open(output) as gif:
+            self.assertEqual(gif.info['loop'], 0)
+            self.assertEqual(gif.n_frames, 3)
+            for i, duration in enumerate([110, 140, 350]):
+                gif.seek(i)
+                self.assertEqual(gif.info['duration'], duration)
+                self.assertEqual(gif.convert('RGBA').tobytes(), frames[i].tobytes())
+        self.write({'title':'画一画', 'clipart':{'br':'pencil.gif'}})
+        render(self.src, self.out)
+        slide = Presentation(self.out).slides[0]
+        self.assertEqual(slide.shapes[0].image.blob, output.read_bytes())
+        with self.assertRaises(FileExistsError):
+            save_gif(frames, output)
+
+    def test_invalid_gif_frames(self):
+        from scripts.make_gif import save_gif
+
+        output = self.root / 'test.gif'
+        frame = Image.new('RGBA', (40, 20), 'red')
+        for frames, error in [([frame], '帧'), ([frame, frame], '变化'),
+                              ([frame, Image.new('RGBA', (20, 20))], '尺寸')]:
+            with self.assertRaisesRegex(ValueError, error):
+                save_gif(frames, output)
+        with self.assertRaisesRegex(ValueError, '时长'):
+            save_gif([frame, frame], output, duration=[120])
+        self.assertFalse(output.exists())
+
+    def test_workshop_loops(self):
+        from examples import gif_workshop
+        from scripts.make_gif import save_gif
+
+        for draw in (gif_workshop.dancing, gif_workshop.bouquet, gif_workshop.medal, gif_workshop.tape):
+            frames = [draw(i) for i in range(8)]
+            output = self.root / (draw.__name__ + '.gif')
+            save_gif(frames, output, 160, 48)
+            with Image.open(output) as gif:
+                self.assertEqual(gif.n_frames, 8)
+                self.assertEqual(gif.info['loop'], 0)
+                for i, original in enumerate(frames):
+                    gif.seek(i)
+                    alpha = gif.convert('RGBA').getchannel('A')
+                    self.assertEqual(alpha.tobytes(), original.getchannel('A').tobytes())

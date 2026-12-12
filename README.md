@@ -22,6 +22,18 @@
 
 [下载《第一次上微机课》](examples/motion.pptx) · [查看逐页动画设置](examples/motion.json) · [打开剪贴画目录](assets/clipart)
 
+## 同样是奖励一朵小红花
+
+![踢腿的小红花](examples/workshop/dancing.gif)　![缎带花束](examples/workshop/bouquet.gif)　![真棒奖章](examples/workshop/medal.gif)
+
+一年级的小红花穿着蓝皮鞋。到了家长会，老师给它扎了个缎带。等你答对一道题，它又跑到“真棒”两个字上面去了。
+
+![转动的英语听力磁带](examples/workshop/tape.gif)　放英语听力的时候，轮到磁带的两个盘芯转了。
+
+把这句话发给 AI 助手试试——“请从这篇课文里挑一件东西，给它想三种画法，选最有意思的一种逐帧画成透明 GIF，嵌进课件。把自制动图也给我一份。”
+
+在项目根目录运行 `python -m examples.gif_workshop out/my-gifs` 可重画以上四枚动图。想画新题材，参考[逐帧画稿](examples/gif_workshop.py)，用[导出工具](scripts/make_gif.py)处理调色板、透明背景和循环。[从零画一枚 GIF](SKILL.md#自己画一枚-gif)
+
 ## 让 AI 助手制作或修改 PPT
 
 **推荐使用完整项目。** 将下面这段话和你的材料一起发给助手。项目里有制作规范、可编辑的课件样张、GIF 素材和生成脚本。助手先读 `SKILL.md`，再按任务取用文件。
@@ -31,7 +43,8 @@
 https://codeload.github.com/eddieddie0706/Newcentury-Multimedia-Studio/zip/refs/heads/main
 
 先读根目录的 SKILL.md，参考 examples/afternoon-class.pptx 的版式和 examples/motion.json 的放映顺序。
-根据内容挑选实物图和内置剪贴画，让讲解分步展开，在章节变化处安排转场。
+根据内容挑选实物图。需要动图时，先为本课逐帧画一枚专属 GIF，再按需选用内置剪贴画。
+让讲解分步展开，在章节变化处安排转场。
 请按这种风格处理我提供的材料，交付可编辑的 4:3 PPTX。
 
 如果是文字或图片，请按内容设计新课件，按需使用 scripts/render.py 和随附素材。
@@ -105,5 +118,5 @@ New Century Multimedia Studio
 ## 版权与许可
 
 - 项目代码采用 [MIT 许可](LICENSE)。
-- `README.md`、`DESIGN_PHILOSOPHY.md`、`SKILL.md` 及 `examples/afternoon-class.pptx` 内嵌的原创美术（蝴蝶、向日葵、太阳）、`assets/clipart/` 下的原创 GIF 和 `examples/meadow.jpg`采用 [CC BY-SA 4.0 署名－相同方式共享许可](https://creativecommons.org/licenses/by-sa/4.0/)。
+- `README.md`、`DESIGN_PHILOSOPHY.md`、`SKILL.md` 及 `examples/afternoon-class.pptx` 内嵌的原创美术（蝴蝶、向日葵、太阳）、`assets/clipart/` 和 `examples/workshop/` 下的原创 GIF 及 `examples/meadow.jpg` 采用 [CC BY-SA 4.0 署名－相同方式共享许可](https://creativecommons.org/licenses/by-sa/4.0/)。
 - `examples/globe.gif` 来自 Wikimedia Commons，属于公有领域。[原图与来源说明](https://commons.wikimedia.org/wiki/File:Globe.gif)
