@@ -24,8 +24,8 @@ class Smoke(unittest.TestCase):
             file.unlink()
         self.root.rmdir()
 
-    def write(self, page):
-        self.src.write_text(json.dumps({'ratio':'16:9', 'slides':[page]}), encoding='utf-8')
+    def write(self, page, ratio='4:3'):
+        self.src.write_text(json.dumps({'ratio':ratio, 'slides':[page]}), encoding='utf-8')
 
     def test_example(self):
         src = ROOT / 'examples/summer.json'
@@ -47,7 +47,12 @@ class Smoke(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 render(src, out, style)
 
-    def test_legacy_widescreen_request_always_outputs_four_three(self):
+    def test_ratio_rejects_widescreen(self):
+        for ratio in ('16:9', None, 43, ''):
+            self.write({'title':'测试'}, ratio)
+            with self.assertRaisesRegex(ValueError, '4:3'):
+                render(self.src, self.out)
+            self.assertFalse(self.out.exists())
         for style in ('school', 'desktop', 'dv'):
             with self.subTest(style=style):
                 page = {'style':style, 'title':'测试'}
@@ -129,3 +134,87 @@ class Smoke(unittest.TestCase):
         self.write({'title':'测试','notes':'不可遗漏'})
         with self.assertRaisesRegex(ValueError,'字段'):
             render(self.src, self.out)
+
+    def test_title_art(self):
+        pages = [{'title':'波浪', 'title_effect':'wave', 'title_gradient':['FFD800','ff8a00']},
+                 {'title':'上弧', 'title_effect':'arch'},
+                 {'title':'渐变', 'title_gradient':['FF0000','0000FF']}]
+        self.src.write_text(json.dumps({'slides':pages}), encoding='utf-8')
+        render(self.src, self.out)
+        slides = Presentation(self.out).slides
+        for i, preset in enumerate(('textWave1', 'textArchUp')):
+            xml = slides[i]._element
+            self.assertTrue(xml.xpath(f'.//a:bodyPr/*[1][self::a:prstTxWarp][@prst="{preset}"]'))
+        xml = slides[0]._element
+        self.assertEqual(xml.xpath('.//a:rPr/a:gradFill//a:srgbClr/@val'), ['FFD800', 'FF8A00'])
+        self.assertEqual(xml.xpath('.//a:rPr/a:gradFill//a:gs/@pos'), ['0', '100000'])
+        self.assertFalse(xml.xpath('.//a:rPr/a:solidFill'))
+        self.assertTrue(xml.xpath('.//a:outerShdw'))
+        self.assertTrue(slides[2]._element.xpath('.//a:rPr/a:gradFill'))
+        self.assertFalse(slides[2]._element.xpath('.//a:prstTxWarp'))
+
+    def test_invalid_title_art(self):
+        for fields, error in [({'title_effect':'bad'}, '仅支持 wave、arch'),
+                              ({'title_gradient':['123456','12345Z']}, 'title_gradient'),
+                              ({'title_gradient':None}, 'title_gradient'),
+                              ({'layout':'plain','title_effect':'wave'}, 'classic'),
+                              ({'style':'desktop','title_gradient':['123456','abcdef']}, 'classic')]:
+            self.write({'title':'标题', **fields})
+            with self.assertRaisesRegex(ValueError, error):
+                render(self.src, self.out)
+
+    def test_click_order(self):
+        Image.new('RGB', (20, 10)).save(self.root / 'sun.png')
+        self.write({'title':'问题', 'body':'答案', 'layout':'reading',
+                    'clipart':{'tr':'sun.png', 'bl':'sun.png'},
+                    'on_click':['body', 'clipart', 'title']})
+        render(self.src, self.out)
+        slide = Presentation(self.out).slides[0]
+        ids = {shape.name:str(shape.shape_id) for shape in slide.shapes}
+        groups = slide._element.xpath('./p:timing//p:cTn[@nodeType="clickEffect"]')
+        self.assertEqual([g.xpath('.//p:spTgt/@spid', namespaces=g.nsmap) for g in groups],
+                         [[ids['body']], [ids['clipart-tr-sun'], ids['clipart-bl-sun']], [ids['title']]])
+        nodes = slide._element.xpath('.//p:cTn/@id')
+        self.assertEqual(len(nodes), len(set(nodes)))
+        self.assertTrue(slide._element.xpath('.//p:nextCondLst/p:cond[@evt="onNext"]'))
+
+    def test_no_click_by_default(self):
+        render(ROOT / 'examples/classroom.json', self.out)
+        for slide in Presentation(self.out).slides:
+            self.assertFalse(slide._element.xpath('./p:timing'))
+
+    def test_invalid_click(self):
+        for order, error in [(['answer'], '仅支持'), ('body', '仅支持'),
+                             (['title','title'], '重复'), (['body'], '找不到'),
+                             (['clipart'], '找不到')]:
+            self.write({'title':'提问', 'on_click':order})
+            with self.assertRaisesRegex(ValueError, error):
+                render(self.src, self.out)
+        self.write({'style':'desktop','title':'提问','on_click':['title']})
+        with self.assertRaisesRegex(ValueError, '校园'):
+            render(self.src, self.out)
+
+    def test_positioned_clipart(self):
+        Image.new('RGB', (80, 40)).save(self.root / 'sun.png')
+        self.write({'title':'太阳', 'clipart':{'pos1':{'src':'sun.png','x':5.2,'y':0.4},
+                                               'tr':'sun.png'}, 'on_click':['clipart']})
+        render(self.src, self.out)
+        slide = Presentation(self.out).slides[0]
+        pic = slide.shapes[0]
+        self.assertEqual((pic.left, pic.top), (4754880, 365760))
+        self.assertEqual(pic.name, 'clipart-pos1-sun')
+        self.assertEqual(slide._element.xpath('.//p:spTgt/@spid'),
+                         [str(slide.shapes[i].shape_id) for i in (0, 1)])
+
+    def test_invalid_position(self):
+        Image.new('RGB', (80, 40)).save(self.root / 'sun.png')
+        pos = {'src':'sun.png', 'x':0, 'y':0}
+        for field in pos:
+            self.write({'title':'太阳', 'clipart':{'a':{k:v for k,v in pos.items() if k != field}}})
+            with self.assertRaisesRegex(ValueError, 'src、x、y'):
+                render(self.src, self.out)
+        for changes, error in [({'x':9}, '超出'), ({'y':7}, '超出'), ({'x':-1}, '超出'),
+                               ({'y':False}, '数字'), ({'src':'../sun.png'}, '输入目录')]:
+            self.write({'title':'太阳', 'clipart':{'a':{**pos, **changes}}})
+            with self.assertRaisesRegex(ValueError, error):
+                render(self.src, self.out)

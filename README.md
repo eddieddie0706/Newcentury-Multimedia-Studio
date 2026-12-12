@@ -1,4 +1,5 @@
 # 多媒体演示大师 2003 · 校园电教版
+> 仓库名 Newcentury-Multimedia-Studio · Skill 名 chinese-dreamcore-ppt · 品牌「多媒体演示大师 2003」校园电教版
 
 “下午第二节课，搬凳子，去阶梯教室。”
 
@@ -61,3 +62,9 @@ python scripts/render.py examples/gif-demo.json earth.pptx
 **新世纪多媒体工作室　荣誉出品**  
 New Century Multimedia Studio  
 技术有限，热情无限。
+
+## 版权与许可
+
+- 项目代码采用 [MIT 许可](LICENSE)。
+- `README.md`、`DESIGN_PHILOSOPHY.md`、`SKILL.md` 及 `examples/afternoon-class.pptx` 内嵌的原创美术（蝴蝶、向日葵、太阳）采用 [CC BY-SA 4.0 署名－相同方式共享许可](https://creativecommons.org/licenses/by-sa/4.0/)。
+- `examples/globe.gif` 来自 Wikimedia Commons，属于公有领域。[原图与来源说明](https://commons.wikimedia.org/wiki/File:Globe.gif)
