@@ -4,7 +4,7 @@
 
 最先到的同学帮忙拉窗帘。幕布慢慢落下来，蓝色的电脑桌面比黑板还亮。老师把鼠标往桌沿挪了挪，问最后一排：“看得清吗？”课件打开了。后排还在挪凳子，右上角那只蝴蝶已经扇起了翅膀。
 
-**用千禧年前后校园课件的手法，把你的材料做成可编辑的 4:3 PowerPoint。** 给 AI 助手一篇文章、一组产品资料，或者一份要改的旧 PPT，都可以从这里开始。
+**用千禧年前后校园课件的手法，把你的材料做成可编辑的 4:3 PowerPoint。** 翻出一篇旧作文、一张毕业照，或者当年班会用过的 PPT，就可以试试。
 
 ![《明天，我们毕业》实际幻灯片预览](examples/afternoon-class.gif)
 
@@ -12,34 +12,33 @@
 
 [下载《明天，我们毕业》可编辑 PPTX](examples/afternoon-class.pptx) · [试播循环 GIF](examples/gif-demo.pptx) · [读设计随笔](DESIGN_PHILOSOPHY.md)
 
-## 给其他 AI 助手使用
+## 复制给 AI 助手，试上一节作文课
 
-这是公开仓库。把原稿和下面的请求一起发给 Agent。美术与制作要求集中在一份文件里，可以直接读取 UTF-8 原文。需要脚本和素材时下载完整 ZIP，解压后从包含 `SKILL.md` 的目录运行。[直接读取 SKILL.md](https://raw.githubusercontent.com/eddieddie0706/Newcentury-Multimedia-Studio/main/SKILL.md) · [下载完整项目 ZIP](https://codeload.github.com/eddieddie0706/Newcentury-Multimedia-Studio/zip/refs/heads/main)
+把下面这段话发给能制作 PPT 的 AI 助手。范文已经写在里面，可以直接试用。
 
 ```text
-请先读取项目的制作规范（UTF-8 纯文本）
+请先读《多媒体演示大师 2003》的制作规范
 https://raw.githubusercontent.com/eddieddie0706/Newcentury-Multimedia-Studio/main/SKILL.md
 
-用「多媒体演示大师 2003」把附件做成一份给经销商看的产品介绍。
-保留产品名、参数和单位。两款车放在同一页比较，用红箭头指出接口位置。
-输出可编辑的 4:3 PPTX。如果附件已经是 PPT，请在副本上改，保留原有图表、备注和附录。
+请做一份六年级作文课《明天，我们毕业》，输出可编辑的 4:3 PPTX。
+
+第一页用蓝天草坡、向日葵花边和波浪艺术字，右上角放一只会动的蝴蝶。
+第二页保留花边，背景淡些，用深蓝宋体排出下面两段，先让同学们自己读。
+
+　　下午第二节课，老师又叫我们搬着凳子去阶梯教室。走到半路，班长跑回来，说今天要拍毕业照，凳子得搬到操场上去。
+　　照完相，我照旧把凳子搬回了教室，还把它往桌子底下推了推。
+
+第三页摘出“我照旧把凳子搬回了教室，还把它往桌子底下推了推”，用红字提问“把‘照旧’去掉，读起来有什么不同？”
+最后一页用蓝底黄字写“同学们，再见！”，底下加一行“请把凳子搬回原来的教室。”
 ```
 
-如果 Agent 报告“抓取为空”，先让它打开上面的纯文本链接。只想了解画风，读这一份就够了。需要在没有 Git 的机器上运行示例，下载 ZIP 并解压即可。
+**换成自己的材料**，把上面链接后的内容换成你的要求，附上原稿即可。改旧 PPT 时可以直接说“请在副本上改成校园电教风，保留原文、图表、备注和附录，输出可编辑的 4:3 PPTX。”
 
-也可以只试一节作文课：“请用浅黄底宋体排出这段范文，让大家先读完。下一次点击，再圈出最能让人听见放学铃声的那个词。”
+[直接读取制作规范](https://raw.githubusercontent.com/eddieddie0706/Newcentury-Multimedia-Studio/main/SKILL.md) · [下载完整项目 ZIP](https://codeload.github.com/eddieddie0706/Newcentury-Multimedia-Studio/zip/refs/heads/main)
 
-## 选一个入口
+## 在本地生成课件
 
-| 你手上的材料 | 从这里开始 |
-|---|---|
-| 一份旧 PPT，想改成校园电教风 | 把文件和听众交给 Agent，按 [SKILL.md](SKILL.md) 在副本上改。 |
-| 想先看样子，动手换掉文字或背景 | 下载[毕业作文课样张](examples/afternoon-class.pptx)，直接编辑。 |
-| 几段文字和几张图，想自己生成 | 在下面的课堂 JSON 里换内容，运行脚本。 |
-
-## 在本地跑第一个例子
-
-在仓库根目录运行。第一份是六页作文课《把放学写具体》，第二份在右上角放了一颗会转的地球。输出文件名请选择新的名字。
+解压项目 ZIP，在包含 `SKILL.md` 的目录运行以下命令。两个示例分别生成六页作文课《把放学写具体》和一页带旋转地球的《地球在转动》。再次运行时请换个输出文件名。
 
 ```sh
 python -m pip install -r requirements.txt
