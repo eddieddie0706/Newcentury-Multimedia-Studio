@@ -5,7 +5,7 @@ description: 用千禧年前后中国大陆校园电教课件的视觉语言，�
 
 # 多媒体演示大师 2003 · 制作与美术规范
 
-读完本页即可设计。要克隆或下载工程，仅在需要脚本、样张或本地素材时进行。以用户的内容、听众和交付用途为准。
+本页包含完整的美术和制作要求。可直接用自己的 PPTX 工具制作，无需预读其他文档。若要沿用首页的波浪艺术字、向日葵花边和蝴蝶 GIF，下载[可编辑样张](https://raw.githubusercontent.com/eddieddie0706/Newcentury-Multimedia-Studio/main/examples/afternoon-class.pptx)，在副本上改。运行下方脚本时再下载[完整项目](https://codeload.github.com/eddieddie0706/Newcentury-Multimedia-Studio/zip/refs/heads/main)并解压。以用户的内容、听众和交付用途为准。
 
 ## 先决定这一页给谁看
 
