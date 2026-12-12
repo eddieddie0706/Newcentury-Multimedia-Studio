@@ -6,11 +6,11 @@
 
 **用千禧年前后校园课件的手法，把你的材料做成可编辑的 4:3 PowerPoint。** 给 AI 助手一篇文章、一组产品资料，或者一份要改的旧 PPT，都可以从这里开始。
 
-![《下午第二节课》实际幻灯片预览](examples/afternoon-class.gif)
+![《明天，我们毕业》实际幻灯片预览](examples/afternoon-class.gif)
 
-*《下午第二节课》封面放映效果。空教室是为这套课件生成的场景，黑板上的题字可以改，窗边的八帧蝴蝶可以单独拖走。后两页是浅黄底的听写练习和蓝底黄字的下课页。*
+*四页自动轮播。封面是可编辑的波浪艺术字，向日葵花边和扇翅膀的蝴蝶可以单独移动。下载后按 F5 放映，用鼠标翻页。*
 
-[下载《下午第二节课》可编辑 PPTX](examples/afternoon-class.pptx) · [试播循环 GIF](examples/gif-demo.pptx) · [读设计随笔](DESIGN_PHILOSOPHY.md)
+[下载《明天，我们毕业》可编辑 PPTX](examples/afternoon-class.pptx) · [试播循环 GIF](examples/gif-demo.pptx) · [读设计随笔](DESIGN_PHILOSOPHY.md)
 
 ## 给其他 AI 助手使用
 
@@ -34,7 +34,7 @@ https://raw.githubusercontent.com/eddieddie0706/Newcentury-Multimedia-Studio/mai
 | 你手上的材料 | 从这里开始 |
 |---|---|
 | 一份旧 PPT，想改成校园电教风 | 把文件和听众交给 Agent，按 [SKILL.md](SKILL.md) 在副本上改。 |
-| 想先看样子，动手换掉文字或照片 | 下载[阶梯教室样张](examples/afternoon-class.pptx)，直接编辑。 |
+| 想先看样子，动手换掉文字或背景 | 下载[毕业作文课样张](examples/afternoon-class.pptx)，直接编辑。 |
 | 几段文字和几张图，想自己生成 | 在下面的课堂 JSON 里换内容，运行脚本。 |
 
 ## 在本地跑第一个例子
