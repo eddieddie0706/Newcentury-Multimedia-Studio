@@ -13,7 +13,16 @@ from pptx.oxml.xmlchemy import OxmlElement
 from pptx.util import Inches as inch, Pt
 
 rgb = RGBColor.from_string
-STYLES = ('school', 'desktop', 'dv')
+RULES = {
+    'school': {'fields': {'layout', 'clipart'}, 'image': 'optional'},
+    'desktop': {'fields': set(), 'image': 'forbidden'},
+    'dv': {'fields': {'stamp'}, 'image': 'required'},
+}
+STYLES = tuple(RULES)
+SCHOOL_IMAGES = {'classic': 'optional', 'scenery': 'required', 'plain': 'forbidden',
+                 'reading': 'forbidden', 'closing': 'forbidden'}
+FIELD_ERRORS = {'layout': 'layout 仅适用于校园课件。', 'clipart': 'clipart 仅适用于校园课件。',
+                'stamp': '时间戳仅适用于 dv。'}
 
 
 def panel(slide, x, y, w, h, color, edge=None):
@@ -124,21 +133,22 @@ def draw(slide, page, style, w, root):
     body = page.get('body', '')
     if not isinstance(title, str) or not title.strip() or not isinstance(body, str):
         raise ValueError('标题需为非空文本，正文需为文本。')
+    if style not in STYLES:
+        raise ValueError('未知风格 ' + str(style))
+    rule = RULES[style]
+    for field, error in FIELD_ERRORS.items():
+        if field in page and field not in rule['fields']:
+            raise ValueError(error)
     layout = page.get('layout', 'classic')
-    if 'layout' in page and style != 'school':
-        raise ValueError('layout 仅适用于校园课件。')
-    if layout not in ('classic', 'plain', 'reading', 'scenery', 'closing'):
-        raise ValueError('未知校园版式。')
-    if layout == 'scenery' and not page.get('image'):
-        raise ValueError('风景页需要 image。')
-    if layout in ('plain', 'reading', 'closing') and 'image' in page:
-        raise ValueError('纯色版式不支持背景照片，请改用 scenery 或 classic。')
-    if style != 'school' and 'clipart' in page:
-        raise ValueError('clipart 仅适用于校园课件。')
-    if style != 'dv' and 'stamp' in page:
-        raise ValueError('时间戳仅适用于 dv。')
-    if style == 'desktop' and 'image' in page:
-        raise ValueError('desktop 不接收图片。')
+    image = rule['image']
+    if style == 'school':
+        if not isinstance(layout, str) or layout not in SCHOOL_IMAGES:
+            raise ValueError('未知校园版式。')
+        image = SCHOOL_IMAGES[layout]
+    if image == 'required' and not page.get('image'):
+        raise ValueError('风景页需要 image。' if style == 'school' else 'dv 需要本地照片 image，不能用空白页代替。')
+    if image == 'forbidden' and 'image' in page:
+        raise ValueError('desktop 不接收图片。' if style == 'desktop' else '纯色版式不支持背景照片，请改用 scenery 或 classic。')
     if 'image' in page:
         path = (root / page['image']).resolve()
         if not path.is_relative_to(root) or path.suffix.lower() not in ('.jpg', '.jpeg', '.png'):
@@ -181,16 +191,12 @@ def draw(slide, page, style, w, root):
         panel(slide, .91, 2.05, w-1.82, 3.99, 'FFFFFA', '717171')
         label(slide, body, 1.17, 2.22, w-2.34, 3.55, 24, 'SimSun', '181818')
     elif style == 'dv':
-        if not page.get('image'):
-            raise ValueError('dv 需要本地照片 image，不能用空白页代替。')
         if page.get('stamp'):
             panel(slide, .4, .38, 3.55, .52, '161918')
             label(slide, page['stamp'], .48, .39, 3.39, .5, 18, 'Courier New', 'FFAD58')
         panel(slide, 0, 5.62, w, 1.88, '111918')
         label(slide, title, .5, 5.69, w-1, .72, 26, 'SimSun', 'FFFFFF', True)
         label(slide, body, .5, 6.45, w-1, .91, 20, 'SimSun', 'F5F4DF', True)
-    else:
-        raise ValueError('未知风格 ' + str(style))
 
 
 def render(source, output, override=None):
