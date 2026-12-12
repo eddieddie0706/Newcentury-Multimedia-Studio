@@ -5,7 +5,11 @@ description: 用千禧年前后中国大陆校园电教课件的视觉语言，�
 
 # 多媒体演示大师 2003 · 制作与美术规范
 
-本页包含完整的美术和制作要求。可直接用自己的 PPTX 工具制作，无需预读其他文档。若要沿用首页的波浪艺术字、向日葵花边和蝴蝶 GIF，下载[可编辑样张](https://raw.githubusercontent.com/eddieddie0706/Newcentury-Multimedia-Studio/main/examples/afternoon-class.pptx)，在副本上改。运行下方脚本时再下载[完整项目](https://codeload.github.com/eddieddie0706/Newcentury-Multimedia-Studio/zip/refs/heads/main)并解压。以用户的内容、听众和交付用途为准。
+**默认使用完整项目。** 已有项目目录时直接使用。只有链接时，先下载[完整项目 ZIP](https://codeload.github.com/eddieddie0706/Newcentury-Multimedia-Studio/zip/refs/heads/main) 并解压。先读本页，再查看 `examples/afternoon-class.pptx` 的对象与版式，或用同名 GIF 预览翻页节奏。按任务取用文件即可。
+
+- **新建课件**　先定逐页内容，再选用 `scripts/render.py` 和 `examples/` 里的素材。要沿用《明天，我们毕业》的排版，在样张副本上替换内容。
+- **修改已有 PPT**　在用户原件的副本上逐页编辑，保留原有图表、备注、动画和附录。生成器以 JSON 为输入，仅用于新建课件。
+- **轻量使用**　用户只需要风格指导，或当前环境只能读取本页时，按以下规范使用自己的 PPT 工具。需要原始美术对象时可单独获取[可编辑样张](https://raw.githubusercontent.com/eddieddie0706/Newcentury-Multimedia-Studio/main/examples/afternoon-class.pptx)。
 
 ## 先决定这一页给谁看
 
@@ -39,7 +43,7 @@ description: 用千禧年前后中国大陆校园电教课件的视觉语言，�
 
 ## GIF、闪烁和点击分别怎样做
 
-把 GIF 作为独立图片嵌入，保留原帧、透明色、比例与循环。小尺寸剪贴画可以守在角落，留出文字区域。样例 `examples/gif-demo.json` 用 `"clipart": {"tr": "globe.gif"}` 把本地文件放在右上角。`tl`、`bl`、`br` 分别为左上、左下、右下。相对路径从 JSON 目录起算。按实际素材逐帧确认画面有变化，并检查 PPTX 内部媒体与源 GIF 一致。
+把 GIF 作为独立图片嵌入，保留原帧、透明色、比例与循环。小尺寸剪贴画可以守在角落，留出文字区域。样例 `examples/gif-demo.json` 用 `"clipart": {"tr": "globe.gif"}` 把本地文件放在右上角。`tl`、`bl`、`br` 分别为左上、左下、右下。自由定位可写 `"clipart": {"earth": {"src": "globe.gif", "x": 7.8, "y": 0.05}}`。坐标从左上角起算，单位为英寸，图片须完整落在 10 × 7.5 英寸画幅内。素材路径相对于 JSON 所在目录，限该目录及子目录。按实际素材逐帧确认画面有变化，并检查 PPTX 内部媒体与源 GIF 一致。
 
 出现、飞入、擦入、逐字变色和退出用来安排讲解次序。需要明灭提示时，可让一个小箭头或星号短暂变色，再恢复稳定。持续循环适合装饰 GIF，整页切换适合转场。高级效果在支持原生动画的 PPT 编辑工具中设置。静态交付可用连续分步页实现同样的揭示顺序。例如讲温度计读数，先让同学们观察刻度。第一次点击，红箭头指向液柱顶端。第二次点击，显示温度和单位。封面短题字可试百叶窗、旋转或逐字变色。闪烁只给一个局部提示，文字始终可读。放映时检查第一次点击、最终停留状态、遮挡和返回。
 
@@ -47,7 +51,7 @@ description: 用千禧年前后中国大陆校园电教课件的视觉语言，�
 
 ## 执行与交付
 
-首页样张《明天，我们毕业》将天空草坡、向日葵花边、波浪艺术字和八帧蝴蝶分开制作，使用 Noto Serif CJK SC 和 Noto Sans CJK SC。要沿用这套排版，直接编辑 `examples/afternoon-class.pptx`。下面两条生成命令分别演示作文课排版和 GIF 嵌入。选择尚未使用的输出文件名。
+首页样张《明天，我们毕业》将天空草坡、向日葵花边、波浪艺术字和八帧蝴蝶分开制作，使用 Noto Serif CJK SC 和 Noto Sans CJK SC。下面两条生成命令分别演示作文课排版和 GIF 嵌入。选择尚未使用的输出文件名。
 
 ```sh
 python -m pip install -r requirements.txt
@@ -55,6 +59,10 @@ python scripts/render.py examples/classroom.json lesson.pptx
 python scripts/render.py examples/gif-demo.json earth.pptx
 ```
 
-生成器读取 UTF-8 JSON。顶层 `slides` 是页面数组，每页需要 `title`，可选 `body`。校园版支持 `classic`、`plain`、`reading`、`scenery`、`closing`。`scenery` 需要本地背景照片，`clipart` 用于独立图片。复制示例修改最方便。改造已有演示或制作自由排版、原生艺术字、复杂图表和点击次序时，直接编辑 PPTX 对象。
+生成器读取 UTF-8 JSON。顶层 `slides` 是页面数组，每页需要 `title`，可选 `body`。校园版支持 `classic`、`plain`、`reading`、`scenery`、`closing`。`scenery` 需要本地背景照片，`clipart` 用于独立图片。顶层 `ratio` 可省略，也可写 `"4:3"`。在项目根目录运行命令。
+
+- **标题效果**　校园风格默认使用 `classic` 版式。仅此版式支持 `"title_effect": "wave"`（波浪）或 `"arch"`（上弧）。`"title_gradient": ["1327DC", "EC0287"]` 指定双色渐变，可单独使用。
+- **点击出现**　校园各版式均可设置 `"on_click": ["body", "clipart"]`。第一次点击显示正文，第二次点击同时显示全部剪贴画。可选目标为 `title`、`body`、`clipart`，须实际存在且各列一次，未列出的对象进页即显示。
+- **其他效果**　逐字变色、闪烁、擦入、退出和跳转按钮需在支持这些功能的演示工具里另行设置，并在放映模式核对。
 
 交付前核对画幅、原稿事实、文字可编辑性和放映尺寸下的可读性。检查字体替代、裁切和遮挡。动画分别标明已核验的文件结构和实际播放情况。交付 PPTX，并说明素材或效果仍需核实的地方。
