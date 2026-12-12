@@ -1,6 +1,7 @@
 """Render a small Chinese Dreamcore storyboard without network access."""
 import argparse
 import json
+import re
 import unicodedata
 from pathlib import Path
 
@@ -9,6 +10,7 @@ from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, MSO_AUTO_SIZE, PP_ALIGN
+from pptx.oxml.ns import qn
 from pptx.oxml.xmlchemy import OxmlElement
 from pptx.util import Inches as inch, Pt
 
@@ -19,6 +21,8 @@ RULES = {
     'dv': {'fields': {'stamp'}, 'image': 'required'},
 }
 STYLES = tuple(RULES)
+PAGE_FIELDS = {'title', 'body', 'image', 'stamp', 'style', 'clipart', 'layout',
+               'title_effect', 'title_gradient'}
 SCHOOL_IMAGES = {'classic': 'optional', 'scenery': 'required', 'plain': 'forbidden',
                  'reading': 'forbidden', 'closing': 'forbidden'}
 FIELD_ERRORS = {'layout': 'layout 仅适用于校园课件。', 'clipart': 'clipart 仅适用于校园课件。',
@@ -68,6 +72,38 @@ def label(slide, value, x, y, w, h, size, font, color, center=False, bold=False)
         ea.set('typeface', font)
         props.append(ea)
     return box
+
+
+def child(parent, tag, **attrs):
+    node = OxmlElement(tag)
+    node.attrib.update(attrs)
+    parent.append(node)
+    return node
+
+
+def title_art(heading, page):
+    if 'title_effect' in page:
+        presets = {'wave': 'textWave1', 'arch': 'textArchUp'}
+        effect = page['title_effect']
+        if not isinstance(effect, str) or effect not in presets:
+            raise ValueError('title_effect 仅支持 wave、arch。')
+        warp = OxmlElement('a:prstTxWarp')
+        warp.set('prst', presets[effect])
+        heading.text_frame._txBody.bodyPr.insert(0, warp)
+    if 'title_gradient' not in page:
+        return
+    colors = page['title_gradient']
+    if not isinstance(colors, list) or len(colors) != 2 or not all(
+            isinstance(c, str) and re.fullmatch('[0-9a-fA-F]{6}', c) for c in colors):
+        raise ValueError('title_gradient 需要两个六位十六进制颜色。')
+    for props in heading._element.xpath('.//a:rPr'):
+        fill = OxmlElement('a:gradFill')
+        stops = child(fill, 'a:gsLst')
+        for pos, color in zip(('0', '100000'), colors):
+            stop = child(stops, 'a:gs', pos=pos)
+            child(stop, 'a:srgbClr', val=color.upper())
+        child(fill, 'a:lin', ang='5400000')
+        props.replace(props.find(qn('a:solidFill')), fill)
 
 
 def photo(slide, path, w, h):
@@ -145,6 +181,8 @@ def draw(slide, page, style, w, root):
         if not isinstance(layout, str) or layout not in SCHOOL_IMAGES:
             raise ValueError('未知校园版式。')
         image = SCHOOL_IMAGES[layout]
+    if ('title_effect' in page or 'title_gradient' in page) and (style != 'school' or layout != 'classic'):
+        raise ValueError('title_effect 和 title_gradient 仅适用于校园 classic 版式。')
     if image == 'required' and not page.get('image'):
         raise ValueError('风景页需要 image。' if style == 'school' else 'dv 需要本地照片 image，不能用空白页代替。')
     if image == 'forbidden' and 'image' in page:
@@ -170,6 +208,7 @@ def draw(slide, page, style, w, root):
             stop.color.rgb = rgb(color)
         heading = label(slide, title, .45, 1.05 if body else 2.65, w-.9, 1.6,
                         48, 'SimHei', '123788', True, True)
+        title_art(heading, page)
         props = heading.text_frame.paragraphs[0].runs[0]._r.get_or_add_rPr()
         effects = OxmlElement('a:effectLst')
         shade = OxmlElement('a:outerShdw')
@@ -213,7 +252,7 @@ def render(source, output, override=None):
     deck.slide_width, deck.slide_height = inch(w), inch(7.5)
     for i, page in enumerate(data['slides'], 1):
         try:
-            if not isinstance(page, dict) or set(page) - {'title','body','image','stamp','style','clipart','layout'}:
+            if not isinstance(page, dict) or set(page) - PAGE_FIELDS:
                 raise ValueError('检查页面字段。')
             style = override or page.get('style', data.get('style', 'school'))
             draw(deck.slides.add_slide(deck.slide_layouts[6]), page, style, w, source.parent)

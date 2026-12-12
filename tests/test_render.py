@@ -134,3 +134,31 @@ class Smoke(unittest.TestCase):
         self.write({'title':'测试','notes':'不可遗漏'})
         with self.assertRaisesRegex(ValueError,'字段'):
             render(self.src, self.out)
+
+    def test_title_art(self):
+        pages = [{'title':'波浪', 'title_effect':'wave', 'title_gradient':['FFD800','ff8a00']},
+                 {'title':'上弧', 'title_effect':'arch'},
+                 {'title':'渐变', 'title_gradient':['FF0000','0000FF']}]
+        self.src.write_text(json.dumps({'slides':pages}), encoding='utf-8')
+        render(self.src, self.out)
+        slides = Presentation(self.out).slides
+        for i, preset in enumerate(('textWave1', 'textArchUp')):
+            xml = slides[i]._element
+            self.assertTrue(xml.xpath(f'.//a:bodyPr/*[1][self::a:prstTxWarp][@prst="{preset}"]'))
+        xml = slides[0]._element
+        self.assertEqual(xml.xpath('.//a:rPr/a:gradFill//a:srgbClr/@val'), ['FFD800', 'FF8A00'])
+        self.assertEqual(xml.xpath('.//a:rPr/a:gradFill//a:gs/@pos'), ['0', '100000'])
+        self.assertFalse(xml.xpath('.//a:rPr/a:solidFill'))
+        self.assertTrue(xml.xpath('.//a:outerShdw'))
+        self.assertTrue(slides[2]._element.xpath('.//a:rPr/a:gradFill'))
+        self.assertFalse(slides[2]._element.xpath('.//a:prstTxWarp'))
+
+    def test_invalid_title_art(self):
+        for fields, error in [({'title_effect':'bad'}, '仅支持 wave、arch'),
+                              ({'title_gradient':['123456','12345Z']}, 'title_gradient'),
+                              ({'title_gradient':None}, 'title_gradient'),
+                              ({'layout':'plain','title_effect':'wave'}, 'classic'),
+                              ({'style':'desktop','title_gradient':['123456','abcdef']}, 'classic')]:
+            self.write({'title':'标题', **fields})
+            with self.assertRaisesRegex(ValueError, error):
+                render(self.src, self.out)
