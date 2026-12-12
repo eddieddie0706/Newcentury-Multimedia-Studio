@@ -1,5 +1,4 @@
 # 多媒体演示大师 2003 · 校园电教版
-> 仓库名 Newcentury-Multimedia-Studio · Skill 名 chinese-dreamcore-ppt · 品牌「多媒体演示大师 2003」校园电教版
 
 “下午第二节课，搬凳子，去阶梯教室。”
 
@@ -13,14 +12,29 @@
 
 [下载《明天，我们毕业》可编辑 PPTX](examples/afternoon-class.pptx) · [试播循环 GIF](examples/gif-demo.pptx) · [读设计随笔](DESIGN_PHILOSOPHY.md)
 
-## 复制给 AI 助手，试上一节作文课
+## 让 AI 助手制作或修改 PPT
 
-把下面这段话发给能读取链接、制作 PPTX 的 AI 助手。范文已经写在里面，可以直接试用。**用助手自己的工具制作，只需读 [SKILL.md](SKILL.md)。** 想沿用首页的艺术字、花边和蝴蝶，直接把[样张](examples/afternoon-class.pptx)也发给它。运行本地脚本时再下载完整项目。
+**推荐使用完整项目。** 将下面这段话和你的材料一起发给助手。项目里有制作规范、可编辑的课件样张、GIF 素材和生成脚本。助手先读 `SKILL.md`，再按任务取用文件。
 
 ```text
-请先读《多媒体演示大师 2003》的制作规范
-https://raw.githubusercontent.com/eddieddie0706/Newcentury-Multimedia-Studio/main/SKILL.md
+请下载并解压「多媒体演示大师 2003 · 校园电教版」完整项目。
+https://codeload.github.com/eddieddie0706/Newcentury-Multimedia-Studio/zip/refs/heads/main
 
+先读根目录的 SKILL.md，再看 examples/afternoon-class.pptx 的版式和放映节奏。
+请按这种风格处理我提供的材料，交付可编辑的 4:3 PPTX。
+
+如果是文字或图片，请按内容设计新课件，按需使用 scripts/render.py 和随附素材。
+如果是已有 PPT，请在副本上逐页调整，保留原文、图表、备注、动画和附录。
+```
+
+**轻量用法**　只想借用画风，或助手只能读取文字时，把[制作规范原文](https://raw.githubusercontent.com/eddieddie0706/Newcentury-Multimedia-Studio/main/SKILL.md)和材料发给它，由助手用自己的 PPT 工具制作。要复用样张里的花边、蝴蝶或艺术字，请一并提供样张。
+
+### 想先试一节作文课？
+
+下载[完整项目 ZIP](https://codeload.github.com/eddieddie0706/Newcentury-Multimedia-Studio/zip/refs/heads/main) 后，把下面这段话发给能访问项目文件的助手。范文已经写在里面。
+
+```text
+请先读 SKILL.md，在 examples/afternoon-class.pptx 的副本上编辑。
 请做一份六年级作文课《明天，我们毕业》，输出可编辑的 4:3 PPTX。
 
 第一页用蓝天草坡、向日葵花边和波浪艺术字，右上角放一只会动的蝴蝶。
@@ -33,10 +47,6 @@ https://raw.githubusercontent.com/eddieddie0706/Newcentury-Multimedia-Studio/mai
 最后一页用蓝底黄字写“同学们，再见！”，底下加一行“请把凳子搬回原来的教室。”
 ```
 
-**换成自己的材料**，把上面链接后的内容换成你的要求，附上原稿即可。改旧 PPT 时可以直接说“请在副本上改成校园电教风，保留原文、图表、备注和附录，输出可编辑的 4:3 PPTX。”
-
-[直接读取制作规范](https://raw.githubusercontent.com/eddieddie0706/Newcentury-Multimedia-Studio/main/SKILL.md) · [下载完整项目 ZIP](https://codeload.github.com/eddieddie0706/Newcentury-Multimedia-Studio/zip/refs/heads/main)
-
 ## 在本地生成课件
 
 解压项目 ZIP，在包含 `SKILL.md` 的目录运行以下命令。两个示例分别生成六页作文课《把放学写具体》和一页带旋转地球的《地球在转动》。再次运行时请换个输出文件名。
@@ -47,7 +57,22 @@ python scripts/render.py examples/classroom.json lesson.pptx
 python scripts/render.py examples/gif-demo.json earth.pptx
 ```
 
-**改内容**可以从[课堂示例 JSON](examples/classroom.json)入手。基础生成器支持文字、图片和角落剪贴画。复杂图表、原生艺术字、逐次点击和返回按钮，交给支持相应对象的 PPT 编辑工具，在放映模式检查。
+**改内容**　复制[课堂示例 JSON](examples/classroom.json)，替换标题和正文。下面的例子演示波浪艺术字、双色渐变、自由定位和点击出现。把它存为 `examples/quiz.json`，与 `globe.gif` 放在一起，再运行 `python scripts/render.py examples/quiz.json quiz.pptx`。
+
+```json
+{
+  "slides": [{
+    "title": "地球在转动",
+    "title_effect": "wave",
+    "title_gradient": ["1327DC", "EC0287"],
+    "body": "转一圈后，会看到什么？",
+    "clipart": {"earth": {"src": "globe.gif", "x": 7.8, "y": 0.05}},
+    "on_click": ["body", "clipart"]
+  }]
+}
+```
+
+放映时先看标题，第一次点击显示问题，第二次点击显示地球。脚本从 JSON 新建课件。修改已有 PPT、编辑复杂图表或设置跳转按钮时，请使用能直接编辑这些对象的工具。
 
 **试动图**可以直接打开[现成的 PPTX](examples/gif-demo.pptx)，用桌面版 PowerPoint 从当前页放映。右上角嵌入了完整的 36 帧 GIF。在 [JSON](examples/gif-demo.json) 里，`clipart.tr` 指定右上角，素材路径相对于 JSON 文件。[地球原图与公有领域说明](https://commons.wikimedia.org/wiki/File:Globe.gif) · [微软放映说明](https://support.microsoft.com/en-us/powerpoint/add-an-animated-gif-to-a-slide)
 
