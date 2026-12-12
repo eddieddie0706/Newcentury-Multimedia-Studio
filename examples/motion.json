@@ -1,0 +1,48 @@
+{
+  "slides": [
+    {
+      "title": "第一次上微机课",
+      "title_effect": "wave",
+      "title_gradient": ["1423C5", "BA00B0"],
+      "image": "meadow.jpg",
+      "body": "小学信息技术　第一课",
+      "clipart": {"tr":"@butterfly", "pc":{"src":"@computer","x":4.3,"y":3.12}},
+      "on_click": [{"target":"clipart:pc","effect":"box","duration":700}]
+    },
+    {
+      "title": "读一读",
+      "layout": "reading",
+      "transition": "blinds",
+      "body": "　　预备铃一响，我们提着鞋套，排着队上了四楼。\n\n　　微机室的窗帘拉得严严实实。老师按了一下开关，\n一排排小屏幕，像开花似的，一朵一朵亮了起来。",
+      "clipart": {"tl":"@book", "bl":"@flowers","br":"@flowers"},
+      "on_click": [{"target":"body","effect":"wipe","duration":950}]
+    },
+    {
+      "title": "找一找，哪一台先亮了？",
+      "transition": "checker",
+      "clipart": {
+        "middle":{"src":"@computer","x":4.3,"y":3.1},
+        "left":{"src":"@computer","x":1.2,"y":3.1},
+        "right":{"src":"@computer","x":7.4,"y":3.1}
+      },
+      "body": "请说一说，哪一台最后亮起来？",
+      "on_click": [{"target":"clipart","effect":"blinds","duration":550,"stagger":750}]
+    },
+    {
+      "title":"想一想",
+      "layout":"plain",
+      "transition":"split",
+      "body":"为什么要说“一朵一朵”？\n\n把它换成“一下子”，再读一遍。",
+      "clipart":{"tr":"@sun", "br":"@flowers", "hint":{"src":"@arrow","x":7.05,"y":6.5}},
+      "on_click":[{"target":"body","effect":"fade"},{"target":"clipart:hint","effect":"wipe"}]
+    },
+    {
+      "title":"下 课 啦 ！",
+      "layout":"closing",
+      "body":"请把椅子推回去。",
+      "transition":"dissolve",
+      "clipart":{"tl":"@stars","tr":"@stars","bl":"@flowers","br":"@computer"},
+      "on_click":[{"target":"body","effect":"checker","duration":850}]
+    }
+  ]
+}

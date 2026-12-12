@@ -22,8 +22,15 @@ RULES = {
     'dv': {'fields': {'stamp'}, 'image': 'required'},
 }
 STYLES = tuple(RULES)
+ART = Path(__file__).resolve().parents[1] / 'assets' / 'clipart'
+TRANSITIONS = {'blinds': {'dir':'horz'}, 'checker': {'dir':'across'},
+               'wipe': {'dir':'r'}, 'split': {'orient':'vert', 'dir':'out'},
+               'dissolve': {}, 'fade': {}, 'wheel': {'spokes':'4'}}
+ENTRANCES = {'appear': ('1', None), 'wipe': ('22', 'wipe(right)'),
+             'fade': ('10', 'fade'), 'blinds': ('3', 'blinds(horizontal)'),
+             'box': ('4', 'box(out)'), 'checker': ('5', 'checkerboard(across)')}
 PAGE_FIELDS = {'title', 'body', 'image', 'stamp', 'style', 'clipart', 'layout',
-               'title_effect', 'title_gradient', 'on_click'}
+               'title_effect', 'title_gradient', 'on_click', 'transition'}
 SCHOOL_IMAGES = {'classic': 'optional', 'scenery': 'required', 'plain': 'forbidden',
                  'reading': 'forbidden', 'closing': 'forbidden'}
 FIELD_ERRORS = {'on_click': 'on_click 仅适用于校园课件。',
@@ -124,6 +131,7 @@ def school_clipart(slide, items, root):
                'bl': (0.1, 6.5), 'br': (8.3, 6.5)}
     if not isinstance(items, dict):
         raise ValueError('clipart 只接受 tl、tr、bl、br 角标或自定义位置对象。')
+    pictures = {}
     for slot, item in items.items():
         custom = isinstance(item, dict)
         if custom:
@@ -140,8 +148,14 @@ def school_clipart(slide, items, root):
             filename = item
         if not isinstance(filename, str):
             raise ValueError('剪贴画路径须为文本。')
-        path = (root / filename).resolve()
-        if not path.is_relative_to(root) or path.suffix.lower() not in ('.jpg', '.jpeg', '.gif', '.bmp', '.png'):
+        base = root
+        if re.fullmatch('@[a-z]+', filename):
+            base = ART
+            filename = filename[1:] + '.gif'
+            if not (base / filename).is_file():
+                raise ValueError('找不到内置剪贴画 ' + filename)
+        path = (base / filename).resolve()
+        if not path.is_relative_to(base) or path.suffix.lower() not in ('.jpg', '.jpeg', '.gif', '.bmp', '.png'):
             raise ValueError('剪贴画须为输入目录内的 JPG、PNG、GIF 或 BMP。')
         with Image.open(path) as im:
             scale = min(1.6 / im.width, 0.95 / im.height)
@@ -155,6 +169,8 @@ def school_clipart(slide, items, root):
             y += (0.95-h)/2
         pic = slide.shapes.add_picture(str(path), inch(x), inch(y), inch(w), inch(h))
         pic.name = f'clipart-{slot}-{path.stem}'
+        pictures[slot] = pic.shape_id
+    return pictures
 
 
 def classroom_layout(slide, page, layout, w):
@@ -186,18 +202,17 @@ def classroom_layout(slide, page, layout, w):
           'SimSun' if layout == 'reading' else 'SimHei', '161616')
 
 
-def click_sequence(slide, order):
-    targets = {'title': [], 'body': [], 'clipart': []}
-    if not isinstance(order, list) or any(not isinstance(k, str) or k not in targets for k in order):
+def click_sequence(slide, order, pictures):
+    if not isinstance(order, list):
         raise ValueError('on_click 仅支持 title、body、clipart。')
-    if len(set(order)) != len(order):
-        raise ValueError('on_click 不允许重复项。')
     if not order:
         return
+    targets = {'title': [], 'body': [], 'clipart': list(pictures.values())}
+    for slot, spid in pictures.items():
+        targets['clipart:' + slot] = [spid]
     for shape in slide.shapes:
-        key = 'clipart' if shape.name.startswith('clipart-') else shape.name
-        if key in targets:
-            targets[key].append(str(shape.shape_id))
+        if shape.name in ('title', 'body'):
+            targets[shape.name].append(shape.shape_id)
 
     ids = count(1)
 
@@ -215,20 +230,46 @@ def click_sequence(slide, order):
     seq = child(child(timer, 'p:childTnLst'), 'p:seq', concurrent='1', nextAc='seek')
     main = time_node(seq, dur='indefinite', nodeType='mainSeq')
     steps = child(main, 'p:childTnLst')
-    for index, key in enumerate(order):
+    seen = set()
+    for index, item in enumerate(order):
+        spec = {'target': item} if isinstance(item, str) else item
+        if not isinstance(spec, dict) or set(spec) - {'target', 'effect', 'duration', 'stagger'}:
+            raise ValueError('on_click 仅支持目标名称或动画设置。')
+        key = spec.get('target')
+        if not isinstance(key, str) or key not in targets:
+            raise ValueError('on_click 仅支持 title、body、clipart。可用 clipart:名称 指定单个剪贴画。')
         if not targets[key]:
             raise ValueError(f'on_click 找不到目标 {key}。')
+        if seen.intersection(targets[key]):
+            raise ValueError('on_click 不允许重复项。')
+        seen.update(targets[key])
+        effect = spec.get('effect', 'appear')
+        if not isinstance(effect, str) or effect not in ENTRANCES:
+            raise ValueError('未知入场效果。')
+        duration = spec.get('duration', 600)
+        stagger = spec.get('stagger', 0)
+        if type(duration) is not int or not 1 <= duration <= 10000:
+            raise ValueError('duration 需要 1 到 10000 毫秒的整数。')
+        if type(stagger) is not int or not 0 <= stagger <= 5000:
+            raise ValueError('stagger 需要 0 到 5000 毫秒的整数。')
+        preset, filter_name = ENTRANCES[effect]
         step = timed_group(steps, 'indefinite')
         group = timed_group(step, '0')
-        effects = timed_group(group, '0', presetID='1', presetClass='entr',
+        effects = timed_group(group, '0', presetID=preset, presetClass='entr',
                               presetSubtype='0', grpId=str(index), nodeType='clickEffect')
-        for spid in targets[key]:
-            action = child(effects, 'p:set')
+        for offset, spid in enumerate(targets[key]):
+            container = timed_group(effects, str(offset * stagger)) if offset and stagger else effects
+            action = child(container, 'p:set')
             behavior = child(action, 'p:cBhvr')
             time_node(behavior, dur='1', fill='hold')
-            child(child(behavior, 'p:tgtEl'), 'p:spTgt', spid=spid)
+            child(child(behavior, 'p:tgtEl'), 'p:spTgt', spid=str(spid))
             child(child(behavior, 'p:attrNameLst'), 'p:attrName').text = 'style.visibility'
             child(child(action, 'p:to'), 'p:strVal', val='visible')
+            if filter_name:
+                animation = child(container, 'p:animEffect', transition='in', filter=filter_name)
+                behavior = child(animation, 'p:cBhvr')
+                time_node(behavior, dur=str(duration), fill='hold')
+                child(child(behavior, 'p:tgtEl'), 'p:spTgt', spid=str(spid))
     for tag, event in [('p:prevCondLst', 'onPrev'), ('p:nextCondLst', 'onNext')]:
         cond = child(child(seq, tag), 'p:cond', evt=event, delay='0')
         child(child(cond, 'p:tgtEl'), 'p:sldTgt')
@@ -264,14 +305,14 @@ def draw(slide, page, style, w, root):
         photo(slide, path, w, 7.5)
     bg = slide.background.fill
     if style == 'school':
-        school_clipart(slide, page.get('clipart', {}), root)
+        pictures = school_clipart(slide, page.get('clipart', {}), root)
         if layout != 'classic':
             if layout != 'scenery':
                 bg.solid()
                 bg.fore_color.rgb = rgb({'plain':'FFFFFF', 'reading':'FFFAC6',
                                           'closing':'0000BB'}[layout])
             classroom_layout(slide, page, layout, w)
-            return
+            return pictures
         bg.gradient()
         bg.gradient_angle = 270
         for stop, color in zip(bg.gradient_stops, ('76C9FF', 'F8FFFF')):
@@ -289,6 +330,7 @@ def draw(slide, page, style, w, root):
         effects.append(shade)
         props.insert_element_before(effects, 'a:latin')
         label(slide, body, .7, 2.85, w-1.4, 3.55, 29, 'KaiTi', '133665', True)
+        return pictures
     elif style == 'desktop':
         bg.solid()
         bg.fore_color.rgb = rgb('008080')
@@ -326,9 +368,15 @@ def render(source, output, override=None):
                 raise ValueError('检查页面字段。')
             style = override or page.get('style', data.get('style', 'school'))
             slide = deck.slides.add_slide(deck.slide_layouts[6])
-            draw(slide, page, style, w, source.parent)
+            pictures = draw(slide, page, style, w, source.parent)
+            if 'transition' in page:
+                transition = page['transition']
+                if not isinstance(transition, str) or transition not in TRANSITIONS:
+                    raise ValueError('未知页面切换效果。')
+                node = child(slide._element, 'p:transition', spd='med', advClick='1')
+                child(node, 'p:' + transition, **TRANSITIONS[transition])
             if 'on_click' in page:
-                click_sequence(slide, page['on_click'])
+                click_sequence(slide, page['on_click'], pictures)
         except (KeyError, TypeError, ValueError, OSError) as exc:
             raise ValueError(f'第 {i} 页 {exc}') from exc
     with output.open('xb') as stream:
