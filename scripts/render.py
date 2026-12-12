@@ -3,6 +3,7 @@ import argparse
 import json
 import re
 import unicodedata
+from itertools import count
 from pathlib import Path
 
 from PIL import Image
@@ -16,16 +17,17 @@ from pptx.util import Inches as inch, Pt
 
 rgb = RGBColor.from_string
 RULES = {
-    'school': {'fields': {'layout', 'clipart'}, 'image': 'optional'},
+    'school': {'fields': {'layout', 'clipart', 'on_click'}, 'image': 'optional'},
     'desktop': {'fields': set(), 'image': 'forbidden'},
     'dv': {'fields': {'stamp'}, 'image': 'required'},
 }
 STYLES = tuple(RULES)
 PAGE_FIELDS = {'title', 'body', 'image', 'stamp', 'style', 'clipart', 'layout',
-               'title_effect', 'title_gradient'}
+               'title_effect', 'title_gradient', 'on_click'}
 SCHOOL_IMAGES = {'classic': 'optional', 'scenery': 'required', 'plain': 'forbidden',
                  'reading': 'forbidden', 'closing': 'forbidden'}
-FIELD_ERRORS = {'layout': 'layout 仅适用于校园课件。', 'clipart': 'clipart 仅适用于校园课件。',
+FIELD_ERRORS = {'on_click': 'on_click 仅适用于校园课件。',
+                'layout': 'layout 仅适用于校园课件。', 'clipart': 'clipart 仅适用于校园课件。',
                 'stamp': '时间戳仅适用于 dv。'}
 
 
@@ -41,7 +43,7 @@ def panel(slide, x, y, w, h, color, edge=None):
     return shape
 
 
-def label(slide, value, x, y, w, h, size, font, color, center=False, bold=False):
+def label(slide, value, x, y, w, h, size, font, color, center=False, bold=False, name='body'):
     if not value:
         return
     lines = value.split('\n')
@@ -51,6 +53,7 @@ def label(slide, value, x, y, w, h, size, font, color, center=False, bold=False)
     if size < 16:
         raise ValueError('文字过长，请手动换行或拆页。')
     box = slide.shapes.add_textbox(inch(x), inch(y), inch(w), inch(h))
+    box.name = name
     tf = box.text_frame
     tf.margin_top = tf.margin_bottom = tf.margin_left = tf.margin_right = 0
     tf.auto_size = MSO_AUTO_SIZE.NONE
@@ -140,15 +143,15 @@ def classroom_layout(slide, page, layout, w):
     title, body = page['title'], page.get('body', '')
     if layout == 'closing':
         label(slide, title, .45, 1.35 if body else 2.55, w-.9, 2.1,
-              68, 'SimHei', 'FFFF00', True, True)
+              68, 'SimHei', 'FFFF00', True, True, name='title')
         label(slide, body, .45, 3.85, w-.9, 2.1, 60, 'SimHei', 'FFFF00', True, True)
         return
     if layout == 'scenery':
         label(slide, title, .5, 1.1 if body else 2.5, w-1, 1.7,
-              40, 'SimHei', 'D00000', True, True)
+              40, 'SimHei', 'D00000', True, True, name='title')
         label(slide, body, .7, 2.9, w-1.4, 3.5, 28, 'KaiTi', '000099', True, True)
         return
-    label(slide, title, .55, 1.05, w-1.1, 1, 34, 'SimHei', 'C00000', False, True)
+    label(slide, title, .55, 1.05, w-1.1, 1, 34, 'SimHei', 'C00000', False, True, name='title')
     # Keep the source string intact. Wrap CJK conservatively for the available width.
     lines = []
     for paragraph in body.split('\n'):
@@ -162,6 +165,54 @@ def classroom_layout(slide, page, layout, w):
         lines.append(paragraph)
     label(slide, '\n'.join(lines), .55, 2.1, w-1.1, 4.3, 23,
           'SimSun' if layout == 'reading' else 'SimHei', '161616')
+
+
+def click_sequence(slide, order):
+    targets = {'title': [], 'body': [], 'clipart': []}
+    if not isinstance(order, list) or any(not isinstance(k, str) or k not in targets for k in order):
+        raise ValueError('on_click 仅支持 title、body、clipart。')
+    if len(set(order)) != len(order):
+        raise ValueError('on_click 不允许重复项。')
+    if not order:
+        return
+    for shape in slide.shapes:
+        key = 'clipart' if shape.name.startswith('clipart-') else shape.name
+        if key in targets:
+            targets[key].append(str(shape.shape_id))
+
+    ids = count(1)
+
+    def time_node(parent, **attrs):
+        return child(parent, 'p:cTn', id=str(next(ids)), **attrs)
+
+    def timed_group(parent, delay, **attrs):
+        node = time_node(child(parent, 'p:par'), fill='hold', **attrs)
+        child(child(node, 'p:stCondLst'), 'p:cond', delay=delay)
+        return child(node, 'p:childTnLst')
+
+    timing = child(slide._element, 'p:timing')
+    root = child(child(timing, 'p:tnLst'), 'p:par')
+    timer = time_node(root, dur='indefinite', restart='never', nodeType='tmRoot')
+    seq = child(child(timer, 'p:childTnLst'), 'p:seq', concurrent='1', nextAc='seek')
+    main = time_node(seq, dur='indefinite', nodeType='mainSeq')
+    steps = child(main, 'p:childTnLst')
+    for index, key in enumerate(order):
+        if not targets[key]:
+            raise ValueError(f'on_click 找不到目标 {key}。')
+        step = timed_group(steps, 'indefinite')
+        group = timed_group(step, '0')
+        effects = timed_group(group, '0', presetID='1', presetClass='entr',
+                              presetSubtype='0', grpId=str(index), nodeType='clickEffect')
+        for spid in targets[key]:
+            action = child(effects, 'p:set')
+            behavior = child(action, 'p:cBhvr')
+            time_node(behavior, dur='1', fill='hold')
+            child(child(behavior, 'p:tgtEl'), 'p:spTgt', spid=spid)
+            child(child(behavior, 'p:attrNameLst'), 'p:attrName').text = 'style.visibility'
+            child(child(action, 'p:to'), 'p:strVal', val='visible')
+    for tag, event in [('p:prevCondLst', 'onPrev'), ('p:nextCondLst', 'onNext')]:
+        cond = child(child(seq, tag), 'p:cond', evt=event, delay='0')
+        child(child(cond, 'p:tgtEl'), 'p:sldTgt')
 
 
 def draw(slide, page, style, w, root):
@@ -207,7 +258,7 @@ def draw(slide, page, style, w, root):
         for stop, color in zip(bg.gradient_stops, ('76C9FF', 'F8FFFF')):
             stop.color.rgb = rgb(color)
         heading = label(slide, title, .45, 1.05 if body else 2.65, w-.9, 1.6,
-                        48, 'SimHei', '123788', True, True)
+                        48, 'SimHei', '123788', True, True, name='title')
         title_art(heading, page)
         props = heading.text_frame.paragraphs[0].runs[0]._r.get_or_add_rPr()
         effects = OxmlElement('a:effectLst')
@@ -224,17 +275,17 @@ def draw(slide, page, style, w, root):
         bg.fore_color.rgb = rgb('008080')
         panel(slide, .74, 1.26, w-1.48, 4.98, 'C0C0C0', 'FFFFFF')
         panel(slide, .81, 1.34, w-1.62, .57, '000080')
-        label(slide, title, .96, 1.35, w-2.53, .55, 21, 'SimHei', 'FFFFFF', bold=True)
+        label(slide, title, .96, 1.35, w-2.53, .55, 21, 'SimHei', 'FFFFFF', bold=True, name='title')
         panel(slide, w-1.31, 1.44, .36, .36, 'C0C0C0', 'FFFFFF')
-        label(slide, '×', w-1.31, 1.44, .36, .36, 17, 'Arial', '000000', True)
+        label(slide, '×', w-1.31, 1.44, .36, .36, 17, 'Arial', '000000', True, name='close')
         panel(slide, .91, 2.05, w-1.82, 3.99, 'FFFFFA', '717171')
         label(slide, body, 1.17, 2.22, w-2.34, 3.55, 24, 'SimSun', '181818')
     elif style == 'dv':
         if page.get('stamp'):
             panel(slide, .4, .38, 3.55, .52, '161918')
-            label(slide, page['stamp'], .48, .39, 3.39, .5, 18, 'Courier New', 'FFAD58')
+            label(slide, page['stamp'], .48, .39, 3.39, .5, 18, 'Courier New', 'FFAD58', name='stamp')
         panel(slide, 0, 5.62, w, 1.88, '111918')
-        label(slide, title, .5, 5.69, w-1, .72, 26, 'SimSun', 'FFFFFF', True)
+        label(slide, title, .5, 5.69, w-1, .72, 26, 'SimSun', 'FFFFFF', True, name='title')
         label(slide, body, .5, 6.45, w-1, .91, 20, 'SimSun', 'F5F4DF', True)
 
 
@@ -255,7 +306,10 @@ def render(source, output, override=None):
             if not isinstance(page, dict) or set(page) - PAGE_FIELDS:
                 raise ValueError('检查页面字段。')
             style = override or page.get('style', data.get('style', 'school'))
-            draw(deck.slides.add_slide(deck.slide_layouts[6]), page, style, w, source.parent)
+            slide = deck.slides.add_slide(deck.slide_layouts[6])
+            draw(slide, page, style, w, source.parent)
+            if 'on_click' in page:
+                click_sequence(slide, page['on_click'])
         except (KeyError, TypeError, ValueError, OSError) as exc:
             raise ValueError(f'第 {i} 页 {exc}') from exc
     with output.open('xb') as stream:

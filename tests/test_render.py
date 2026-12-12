@@ -162,3 +162,34 @@ class Smoke(unittest.TestCase):
             self.write({'title':'标题', **fields})
             with self.assertRaisesRegex(ValueError, error):
                 render(self.src, self.out)
+
+    def test_click_order(self):
+        Image.new('RGB', (20, 10)).save(self.root / 'sun.png')
+        self.write({'title':'问题', 'body':'答案', 'layout':'reading',
+                    'clipart':{'tr':'sun.png', 'bl':'sun.png'},
+                    'on_click':['body', 'clipart', 'title']})
+        render(self.src, self.out)
+        slide = Presentation(self.out).slides[0]
+        ids = {shape.name:str(shape.shape_id) for shape in slide.shapes}
+        groups = slide._element.xpath('./p:timing//p:cTn[@nodeType="clickEffect"]')
+        self.assertEqual([g.xpath('.//p:spTgt/@spid', namespaces=g.nsmap) for g in groups],
+                         [[ids['body']], [ids['clipart-tr-sun'], ids['clipart-bl-sun']], [ids['title']]])
+        nodes = slide._element.xpath('.//p:cTn/@id')
+        self.assertEqual(len(nodes), len(set(nodes)))
+        self.assertTrue(slide._element.xpath('.//p:nextCondLst/p:cond[@evt="onNext"]'))
+
+    def test_no_click_by_default(self):
+        render(ROOT / 'examples/classroom.json', self.out)
+        for slide in Presentation(self.out).slides:
+            self.assertFalse(slide._element.xpath('./p:timing'))
+
+    def test_invalid_click(self):
+        for order, error in [(['answer'], '仅支持'), ('body', '仅支持'),
+                             (['title','title'], '重复'), (['body'], '找不到'),
+                             (['clipart'], '找不到')]:
+            self.write({'title':'提问', 'on_click':order})
+            with self.assertRaisesRegex(ValueError, error):
+                render(self.src, self.out)
+        self.write({'style':'desktop','title':'提问','on_click':['title']})
+        with self.assertRaisesRegex(ValueError, '校园'):
+            render(self.src, self.out)
