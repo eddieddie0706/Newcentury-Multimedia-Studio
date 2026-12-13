@@ -12,14 +12,15 @@
 
 ## 把这段话和你的材料一起发给 AI 助手
 
-推荐使用完整项目。助手可以打开样张看版式，调用脚本做艺术字和点击动画，也可以为这堂课单独画一枚 GIF。
+推荐使用完整项目。助手可以按原稿自由设计封面，调用脚本做艺术字和点击动画，也可以为这堂课单独画一枚 GIF。
 
 ```text
 请下载并解压「多媒体演示大师 2003 · 校园电教版」
 https://codeload.github.com/eddieddie0706/Newcentury-Multimedia-Studio/zip/refs/heads/main
 
-先读根目录的 SKILL.md，参考 examples/afternoon-class.pptx 的版式
-和 examples/motion.json 的放映顺序，交付可编辑的 4:3 PPTX。
+先读根目录的 SKILL.md 和我的材料，交付可编辑的 4:3 PPTX。
+请从材料中找一个独特的细节，自由决定封面配色、题字和构图。
+构思两种构图，选最贴合内容的一种制作。样张供查阅制作手法。
 
 用文字或图片新建课件时，按内容安排插图和分步讲解，按需调用 scripts/render.py。
 需要动图时，从材料里挑一个有趣的动作，逐帧画成透明 GIF 嵌入课件。
