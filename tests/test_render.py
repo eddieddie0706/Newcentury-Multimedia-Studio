@@ -348,3 +348,53 @@ class Smoke(unittest.TestCase):
                         self.assertEqual(image.getchannel('A').getextrema(), (0, 255))
                         frames.add(image.tobytes())
                     self.assertGreater(len(frames), 1)
+
+    def test_free_cover(self):
+        title = {'box':[1, .5, 7, 3], 'color':'ffe189', 'align':'right',
+                 'size':48, 'font':'KaiTi', 'bold':True}
+        cover = {'background':'430d35', 'title':title, 'shadow':'971040',
+                 'body':{'box':[.8, 6, 5, .8], 'color':'FFFFFF'}}
+        self.write({'title':'听，\n谁在唱歌？', 'body':'音乐', 'cover':cover,
+                    'clipart':{'notes':{'src':'@music', 'x':5, 'y':3.5, 'width':3.5}},
+                    'on_click':['title']})
+        render(self.src, self.out)
+        slide = Presentation(self.out).slides[0]
+        pic, heading, caption = slide.shapes
+        self.assertEqual(str(slide.background.fill.fore_color.rgb), '430D35')
+        self.assertEqual((pic.width, pic.height), (3200400, 2286000))
+        self.assertEqual((heading.left, heading.top, heading.width), (914400, 457200, 6400800))
+        self.assertEqual(heading._element.xpath('.//a:pPr/@algn'), ['r','r'])
+        self.assertEqual(heading._element.xpath('.//a:outerShdw/a:srgbClr/@val'), ['971040']*2)
+        self.assertEqual(heading._element.xpath('.//a:ea/@typeface'), ['KaiTi']*2)
+        self.assertEqual(heading._element.xpath('.//a:solidFill/a:srgbClr/@val'), ['FFE189']*2)
+        self.assertEqual(caption.text, '音乐')
+        self.assertEqual(slide._element.xpath('.//p:spTgt/@spid'), [str(heading.shape_id)])
+
+    def test_cover_backgrounds(self):
+        Image.new('RGB', (40, 30), 'red').save(self.root / 'scene.png')
+        title = {'box':[.5, 1, 8, 2], 'color':'004A12'}
+        self.write({'title':'春', 'cover':{'background':['A5EE81','FFE3CA'], 'angle':55,
+                                         'title':title}, 'title_effect':'wave'})
+        render(self.src, self.out)
+        slide = Presentation(self.out).slides[0]
+        self.assertEqual(slide.background.fill.gradient_angle, 55)
+        self.assertEqual(slide._element.xpath('.//p:bg//a:gs/a:srgbClr/@val'), ['A5EE81','FFE3CA'])
+        self.assertTrue(slide._element.xpath('.//a:prstTxWarp'))
+        self.assertFalse(slide._element.xpath('.//a:outerShdw'))
+        self.write({'title':'春', 'image':'scene.png', 'cover':{'title':title}})
+        out = self.root / 'photo.pptx'
+        render(self.src, out)
+        self.assertEqual(Presentation(out).slides[0].shapes[0].image.blob,
+                         (self.root / 'scene.png').read_bytes())
+
+    def test_invalid_cover(self):
+        title = {'box':[1,1,8,2], 'color':'010203'}
+        cover = {'title':title, 'background':'abcdef'}
+        for changes in [{'layout':'plain'}, {'style':'desktop'}, {'body':'副题'},
+                        {'image':'scene.png'}, {'cover':{'title':title}},
+                        {'cover':{**cover,'title':{**title,'box':[9,0,2,1]}}},
+                        {'cover':{**cover,'background':'XYZ'}},
+                        {'clipart':{'a':{'src':'@sun','x':8,'y':1,'width':4}}}]:
+            self.write({'title':'春', 'cover':cover, **changes})
+            with self.assertRaises(ValueError):
+                render(self.src, self.out)

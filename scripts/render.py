@@ -30,7 +30,7 @@ ENTRANCES = {'appear': ('1', None), 'wipe': ('22', 'wipe(right)'),
              'fade': ('10', 'fade'), 'blinds': ('3', 'blinds(horizontal)'),
              'box': ('4', 'box(out)'), 'checker': ('5', 'checkerboard(across)')}
 PAGE_FIELDS = {'title', 'body', 'image', 'stamp', 'style', 'clipart', 'layout',
-               'title_effect', 'title_gradient', 'on_click', 'transition'}
+               'title_effect', 'title_gradient', 'on_click', 'transition', 'cover'}
 SCHOOL_IMAGES = {'classic': 'optional', 'scenery': 'required', 'plain': 'forbidden',
                  'reading': 'forbidden', 'closing': 'forbidden'}
 FIELD_ERRORS = {'on_click': 'on_click 仅适用于校园课件。',
@@ -50,7 +50,7 @@ def panel(slide, x, y, w, h, color, edge=None):
     return shape
 
 
-def label(slide, value, x, y, w, h, size, font, color, center=False, bold=False, name='body'):
+def label(slide, value, x, y, w, h, size, font, color, center=False, bold=False, name='body', right=False):
     if not value:
         return
     lines = value.split('\n')
@@ -69,6 +69,8 @@ def label(slide, value, x, y, w, h, size, font, color, center=False, bold=False,
     for i, line in enumerate(lines):
         p = tf.add_paragraph() if i else tf.paragraphs[0]
         p.alignment = PP_ALIGN.CENTER if center else PP_ALIGN.LEFT
+        if right:
+            p.alignment = PP_ALIGN.RIGHT
         p.space_after = p.space_before = Pt(0)
         p.line_spacing = Pt(size * 1.36)
         run = p.add_run()
@@ -135,8 +137,8 @@ def school_clipart(slide, items, root):
     for slot, item in items.items():
         custom = isinstance(item, dict)
         if custom:
-            if set(item) != {'src', 'x', 'y'}:
-                raise ValueError('clipart 自定义位置需要且仅接受 src、x、y。')
+            if set(item) - {'width'} != {'src', 'x', 'y'}:
+                raise ValueError('clipart 自定义位置需要 src、x、y，可选 width。')
             filename, x, y = item['src'], item['x'], item['y']
             if type(x) not in (int, float) or type(y) not in (int, float):
                 raise ValueError('clipart 坐标须为数字。')
@@ -159,6 +161,11 @@ def school_clipart(slide, items, root):
             raise ValueError('剪贴画须为输入目录内的 JPG、PNG、GIF 或 BMP。')
         with Image.open(path) as im:
             scale = min(1.6 / im.width, 0.95 / im.height)
+            if custom and 'width' in item:
+                width = item['width']
+                if type(width) not in (int, float) or not 0 < width <= 10:
+                    raise ValueError('clipart 的 width 须在 0 至 10 英寸之间。')
+                scale = width / im.width
             w, h = im.width * scale, im.height * scale
         if custom:
             if x + w > 10 or y + h > 7.5:
@@ -275,6 +282,75 @@ def click_sequence(slide, order, pictures):
         child(child(cond, 'p:tgtEl'), 'p:sldTgt')
 
 
+def title_shadow(heading, color):
+    for props in heading._element.xpath('.//a:rPr'):
+        effects = OxmlElement('a:effectLst')
+        shade = child(effects, 'a:outerShdw', blurRad='0', dist='30000', dir='2700000')
+        child(shade, 'a:srgbClr', val=color)
+        props.insert_element_before(effects, 'a:latin')
+
+
+def cover_color(value):
+    if not isinstance(value, str) or not re.fullmatch('[0-9a-fA-F]{6}', value):
+        raise ValueError('封面颜色须为六位十六进制。')
+    return value.upper()
+
+
+def cover_text(slide, page, name):
+    spec = page['cover'].get(name)
+    fields = {'box', 'color', 'font', 'size', 'align', 'bold'}
+    if not isinstance(spec, dict) or set(spec) - fields:
+        raise ValueError(f'请检查 cover.{name} 的文字设置。')
+    box = spec.get('box')
+    if not isinstance(box, list) or len(box) != 4 or any(type(v) not in (int, float) for v in box):
+        raise ValueError('封面 box 需要 [左, 上, 宽, 高]。')
+    x, y, width, height = box
+    if not (x >= 0 and y >= 0 and width > 0 and height > 0 and x+width <= 10 and y+height <= 7.5):
+        raise ValueError('封面文字框超出 4:3 画幅。')
+    size = spec.get('size', 54 if name == 'title' else 24)
+    font = spec.get('font', 'SimSun')
+    align = spec.get('align', 'left')
+    bold = spec.get('bold', False)
+    if not isinstance(font, str) or not font.strip() or type(size) is not int or not 16 <= size <= 400:
+        raise ValueError('封面需要有效字体及 16 至 400 的整数字号。')
+    if align not in ('left', 'center', 'right') or type(bold) is not bool:
+        raise ValueError('请检查封面 align 和 bold。')
+    color = cover_color(spec.get('color'))
+    return label(slide, page[name], *box, size, font, color, center=align == 'center',
+                 bold=bold, name=name, right=align == 'right')
+
+
+def draw_cover(slide, page):
+    cover = page['cover']
+    if not isinstance(cover, dict) or set(cover) - {'background', 'angle', 'title', 'body', 'shadow'}:
+        raise ValueError('请检查 cover 字段。')
+    if ('background' in cover) == ('image' in page):
+        raise ValueError('封面请在 cover.background 和页面 image 中选择一项。')
+    colors = cover.get('background')
+    bg = slide.background.fill
+    if isinstance(colors, list):
+        angle = cover.get('angle', 270)
+        if len(colors) != 2 or type(angle) is not int or not 0 <= angle < 360:
+            raise ValueError('封面渐变需要两种颜色，angle 为 0 至 359 的整数。')
+        bg.gradient()
+        bg.gradient_angle = angle
+        for stop, color in zip(bg.gradient_stops, colors):
+            stop.color.rgb = rgb(cover_color(color))
+    elif 'angle' in cover:
+        raise ValueError('angle 仅适用于渐变背景。')
+    elif 'background' in cover:
+        bg.solid()
+        bg.fore_color.rgb = rgb(cover_color(colors))
+    heading = cover_text(slide, page, 'title')
+    title_art(heading, page)
+    if 'shadow' in cover:
+        title_shadow(heading, cover_color(cover['shadow']))
+    if page.get('body'):
+        cover_text(slide, page, 'body')
+    elif 'body' in cover:
+        raise ValueError('设置 cover.body 时请提供正文。')
+
+
 def draw(slide, page, style, w, root):
     title = page['title']
     body = page.get('body', '')
@@ -292,6 +368,8 @@ def draw(slide, page, style, w, root):
         if not isinstance(layout, str) or layout not in SCHOOL_IMAGES:
             raise ValueError('未知校园版式。')
         image = SCHOOL_IMAGES[layout]
+    if 'cover' in page and (style != 'school' or layout != 'classic'):
+        raise ValueError('cover 仅适用于校园 classic 版式。')
     if ('title_effect' in page or 'title_gradient' in page) and (style != 'school' or layout != 'classic'):
         raise ValueError('title_effect 和 title_gradient 仅适用于校园 classic 版式。')
     if image == 'required' and not page.get('image'):
@@ -306,6 +384,9 @@ def draw(slide, page, style, w, root):
     bg = slide.background.fill
     if style == 'school':
         pictures = school_clipart(slide, page.get('clipart', {}), root)
+        if 'cover' in page:
+            draw_cover(slide, page)
+            return pictures
         if layout != 'classic':
             if layout != 'scenery':
                 bg.solid()
@@ -320,15 +401,7 @@ def draw(slide, page, style, w, root):
         heading = label(slide, title, .45, 1.05 if body else 2.65, w-.9, 1.6,
                         48, 'SimHei', '123788', True, True, name='title')
         title_art(heading, page)
-        props = heading.text_frame.paragraphs[0].runs[0]._r.get_or_add_rPr()
-        effects = OxmlElement('a:effectLst')
-        shade = OxmlElement('a:outerShdw')
-        shade.attrib.update({'blurRad':'0', 'dist':'30000', 'dir':'2700000'})
-        ink = OxmlElement('a:srgbClr')
-        ink.set('val', 'FAFFFF')
-        shade.append(ink)
-        effects.append(shade)
-        props.insert_element_before(effects, 'a:latin')
+        title_shadow(heading, 'FAFFFF')
         label(slide, body, .7, 2.85, w-1.4, 3.55, 29, 'KaiTi', '133665', True)
         return pictures
     elif style == 'desktop':
