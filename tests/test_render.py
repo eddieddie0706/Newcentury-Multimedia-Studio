@@ -319,3 +319,32 @@ class Smoke(unittest.TestCase):
                     gif.seek(i)
                     alpha = gif.convert('RGBA').getchannel('A')
                     self.assertEqual(alpha.tobytes(), original.getchannel('A').tobytes())
+
+    def test_offline_clipart_catalog(self):
+        folder = ROOT / 'assets' / 'clipart'
+        files = sorted(folder.glob('*.gif'))
+        catalog = (folder / 'README.md').read_text(encoding='utf-8')
+        guide = (ROOT / 'SKILL.md').read_text(encoding='utf-8')
+        pages = []
+        for path in files:
+            alias = '@' + path.stem
+            self.assertIn(f'`{alias}`', catalog)
+            self.assertIn(f'`{alias}`', guide)
+            self.assertIn(f'({path.name})', catalog)
+            pages.append({'title':path.stem, 'clipart':{'tr':alias}})
+        self.src.write_text(json.dumps({'slides':pages}), encoding='utf-8')
+        render(self.src, self.out)
+        deck = Presentation(self.out)
+        self.assertEqual(len(deck.slides), len(files))
+        for slide, path in zip(deck.slides, files):
+            with self.subTest(name=path.name):
+                self.assertEqual(slide.shapes[0].image.blob, path.read_bytes())
+                with Image.open(path) as gif:
+                    self.assertEqual(gif.info['loop'], 0)
+                    frames = set()
+                    for index in range(gif.n_frames):
+                        gif.seek(index)
+                        image = gif.convert('RGBA')
+                        self.assertEqual(image.getchannel('A').getextrema(), (0, 255))
+                        frames.add(image.tobytes())
+                    self.assertGreater(len(frames), 1)

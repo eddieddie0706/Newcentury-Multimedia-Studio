@@ -36,6 +36,8 @@ https://codeload.github.com/eddieddie0706/Newcentury-Multimedia-Studio/zip/refs/
 | [第一次上微机课](examples/motion.pptx) | 从第三页放映，点一下鼠标。三台小电脑，哪一台先亮？ |
 | [地球在转动](examples/gif-demo.pptx) | 从第一页放映，看右上角的地球转一圈。 |
 
+[按场景挑选 27 枚离线剪贴画](assets/clipart/)　·　[查看调用方法](SKILL.md#gif闪烁和点击分别怎样做)
+
 <details>
 <summary>自己动手做课件和 GIF</summary>
 
@@ -53,7 +55,7 @@ python -m examples.gif_workshop out/my-gifs
 
 **做动图**　最后一条命令会画出三种小红花和一盘磁带。想换题材，可以从[画一支会跳的粉笔](SKILL.md#自己画一枚-gif)开始。把成品放在 JSON 同目录，在页面中写入 `"clipart":{"br":"chalk.gif"}`，它就会出现在右下角。
 
-[离线剪贴画](assets/clipart/)　·　[动图样本](examples/workshop/)　·　[逐帧画稿](examples/gif_workshop.py)　·　[素材来源目录](assets/research/gallery.html)
+[动图样本](examples/workshop/)　·　[逐帧画稿](examples/gif_workshop.py)　·　[素材来源目录](assets/research/gallery.html)
 
 </details>
 
