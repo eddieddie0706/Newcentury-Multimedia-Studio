@@ -125,7 +125,7 @@ save_gif(frames, "chalk.gif", duration=[320, 120, 120, 160, 120, 120], colors=16
 
 ## 执行与交付
 
-首页样张《明天，我们毕业》将天空草坡、向日葵花边、波浪艺术字和八帧蝴蝶分开制作，使用 Noto Serif CJK SC 和 Noto Sans CJK SC。下面的命令分别演示作文课排版、GIF 嵌入和分步动画。选择尚未使用的输出文件名。
+样张《明天，我们毕业》将天空草坡、向日葵花边、波浪艺术字和八帧蝴蝶分开制作，使用 Noto Serif CJK SC 和 Noto Sans CJK SC。下面的命令分别演示作文课排版、GIF 嵌入和分步动画。选择尚未使用的输出文件名。
 
 ```sh
 python -m pip install -r requirements.txt

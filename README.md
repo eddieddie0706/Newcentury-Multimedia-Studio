@@ -8,9 +8,9 @@
 
 ## 效果
 
-![《明天，我们毕业》四页放映预览](examples/afternoon-class.gif)
+![语文、数学、科学三节小课，各四页，按页并排轮播](examples/lessons/preview.gif)
 
-下载试播　[明天，我们毕业](examples/afternoon-class.pptx) · [第一次上微机课](examples/motion.pptx) · [地球在转动](examples/gif-demo.pptx)
+下载试播　[语文《秋天的邮票》](examples/lessons/autumn.pptx) · [数学《课间十分钟》](examples/lessons/recess.pptx) · [科学《白天和黑夜》](examples/lessons/daylight.pptx)
 
 ## 用法
 
