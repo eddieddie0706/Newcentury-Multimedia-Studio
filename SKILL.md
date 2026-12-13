@@ -93,15 +93,18 @@ save_gif(frames, "chalk.gif", duration=[320, 120, 120, 160, 120, 120], colors=16
 
 ## GIF、闪烁和点击分别怎样做
 
-[离线剪贴画](assets/clipart/)共 27 枚。校园版直接写 `"clipart":{"bl":"@sprout","tr":"@sky"}`，生成器从项目内读取，课件 JSON 可以放在项目外。按本页动作选图，例如讲计时用转针闹钟，提示收卷用摇铃。素材缺少合适动作时，按上一节自行绘制。
+[离线剪贴画](assets/clipart/)共 33 枚。校园版直接写 `"clipart":{"bl":"@sprout","tr":"@sky"}`，生成器从项目内读取，课件 JSON 可以放在项目外。按本页动作选图，例如讲计时用转针闹钟，提示收卷用摇铃。素材缺少合适动作时，按上一节自行绘制。
 
 | 场景 | 动图与调用名 |
 | --- | --- |
 | 课堂与文具 | 铅笔画波浪线 `@pencil`、翻动的书页 `@book`、算盘逐档拨珠 `@abacus`、转针闹钟 `@clock`、摇铃 `@bell`、红箭头点拨 `@arrow` |
 | 微机室 | 眨眼的大头电脑 `@computer`、有线鼠标按键 `@mouse`、软盘滑动护片 `@disk`、七彩光盘旋转 `@cd`、信纸从信封探出 `@mail` |
+| 花丛里的蝴蝶 | 晴空蓝蝶 `@bluewing`、金斑凤蝶 `@swallowtail`、桃心粉蝶 `@rosewing`、月牙紫蝶 `@moonwing`、花间白蝶 `@blossom`、双蝶 `@duet` |
 | 自然观察 | 幼苗舒展 `@sprout`、金鱼摆尾吐泡 `@fish`、彩虹与浮云 `@sky`、四色风车转动 `@windmill`、蝴蝶振翅 `@butterfly`、太阳眨眼 `@sun` |
 | 班会与奖励 | 红灯笼摆穗 `@lantern`、彩色气球浮动 `@balloons`、烟花绽放 `@fireworks`、奖杯扫光 `@trophy`、缎带花束 `@flowers`、星光明灭 `@stars` |
 | 文体与出行 | 篮球弹跳 `@basketball`、彩色音符跳动 `@music`、小火车冒烟 `@train`、飞机穿云 `@plane` |
+
+蝴蝶也可以串起两页。封面让 `@bluewing` 在题字旁振翅，翻到范文页，把 `@blossom` 放在下沿，让白蝶落在花上。若要让同一只蝴蝶贯穿全篇，沿用同一素材，翻页时换个落脚处。
 
 箭头对准所讲对象，预留运动范围。需要全宽花边时可用 `examples/meadow.jpg` 作 classic 背景，或从毕业课样张中取独立花边。
 

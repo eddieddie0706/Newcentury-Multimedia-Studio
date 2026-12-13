@@ -36,7 +36,7 @@ https://codeload.github.com/eddieddie0706/Newcentury-Multimedia-Studio/zip/refs/
 | [第一次上微机课](examples/motion.pptx) | 从第三页放映，点一下鼠标。三台小电脑，哪一台先亮？ |
 | [地球在转动](examples/gif-demo.pptx) | 从第一页放映，看右上角的地球转一圈。 |
 
-[按场景挑选 27 枚离线剪贴画](assets/clipart/)　·　[查看调用方法](SKILL.md#gif闪烁和点击分别怎样做)
+[按场景挑选 33 枚离线剪贴画](assets/clipart/)　·　[查看调用方法](SKILL.md#gif闪烁和点击分别怎样做)
 
 <details>
 <summary>自己动手做课件和 GIF</summary>

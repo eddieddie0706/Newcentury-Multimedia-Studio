@@ -3,6 +3,21 @@
 展开一组看动图。复制图下的名字到校园课件 JSON，例如 `"clipart":{"bl":"@sprout","tr":"@sky"}`。下载完整项目后可以离线使用，手工制作课件时也能把 GIF 直接插入 PowerPoint。
 
 <details>
+<summary>花丛里的蝴蝶</summary>
+
+| 晴空蓝蝶 | 金斑凤蝶 | 桃心粉蝶 |
+| :---: | :---: | :---: |
+| ![晴空蓝蝶](bluewing.gif)<br>蓝翅开合，金星在翅尖一闪<br>`@bluewing` | ![金斑凤蝶](swallowtail.gif)<br>拖着两条细尾，忽左忽右<br>`@swallowtail` | ![桃心粉蝶](rosewing.gif)<br>翅上两颗心，脚下一串星<br>`@rosewing` |
+
+| 月牙紫蝶 | 花间白蝶 | 双蝶 |
+| :---: | :---: | :---: |
+| ![月牙紫蝶](moonwing.gif)<br>缓缓收翅，藏起两弯月亮<br>`@moonwing` | ![花间白蝶](blossom.gif)<br>向花心落下，又轻轻飞起<br>`@blossom` | ![双蝶](duet.gif)<br>一青一粉，错开振翅<br>`@duet` |
+
+最早飞进阶梯教室的那只橘色小蝴蝶还在“自然观察”里，用 `@butterfly` 就能找到。
+
+</details>
+
+<details>
 <summary>课堂与文具</summary>
 
 | 动图 | 动图 | 动图 |
