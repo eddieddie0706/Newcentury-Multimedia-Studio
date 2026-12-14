@@ -1,0 +1,61 @@
+{
+  "slides": [
+    {
+      "layout": "free", "image": "meadow.jpg",
+      "layers": {
+        "题字": {"text":"我画的春天", "box":[2.3,1.12,7.1,1.95], "font":"SimHei", "size":80, "align":"right", "bold":true, "color":"311196", "title_gradient":["1423C5","BA00B0"], "title_effect":"wave", "shadow":"FFFFFF"},
+        "问题": {"text":"怎样寄到老师的电脑里？", "box":[1.9,3.65,7.45,0.98], "size":35, "color":"9F0000", "align":"right", "bold":true},
+        "蓝蝶": {"src":"@bluewing","x":0.61,"y":3.45,"width":1.6}
+      },
+      "on_click": [{"target":"layer:问题","effect":"wipe"}]
+    },
+    {
+      "layout":"free", "background":"008080", "transition":"blinds",
+      "layers": {
+        "窗体":{"shape":"rect","box":[0.38,0.3,9.24,6.9],"fill":"C0C0C0","line":"FFFFFF"},
+        "标题栏":{"shape":"rect","box":[0.46,0.39,9.08,0.58],"fill":"000080"},
+        "窗口标题":{"text":"新邮件　－　我画的春天","box":[0.58,0.41,8.6,0.53],"color":"FFFFFF","bold":true,"size":21,"font":"SimHei"},
+        "工具栏":{"text":"发 送　　剪 切　　复 制　　粘 贴　　附 件","box":[0.65,1.03,8.8,0.57],"color":"161616","size":21},
+        "信头纸":{"shape":"rect","box":[2.1,1.7,7.23,1.94],"line":"555555","weight":1,"fill":"FFFFFF"},
+        "信头":{"text":"收件人\n主　题\n附　件","box":[0.56,1.7,1.4,1.94],"color":"121212","size":23,"align":"center"},
+        "收件人":{"text":"teacher@example.org","box":[2.24,1.73,6.8,0.58],"font":"Arial","size":21,"color":"0000AE"},
+        "主题":{"text":"我画的春天","box":[2.24,2.36,6.8,0.58],"size":21,"color":"101010"},
+        "信纸":{"shape":"rect","box":[0.66,3.84,8.67,3.09],"fill":"FFFFF6","line":"666666","weight":1},
+        "正文":{"text":"王老师，您好！\n　　我用画图程序画了一幅画，送给您。\n您看，向日葵都快挤出画纸了！","box":[0.89,3.97,8.22,1.86],"size":22,"color":"111111"},
+        "落款":{"text":"您的学生　小雨","box":[4.12,6.03,4.7,0.68],"size":22,"color":"111111","align":"right"}
+      }
+    },
+    {
+      "layout":"free", "background":"FFFFCC",
+      "layers": {
+        "追问":{"text":"画呢？","box":[1.2,2.27,7.6,2.8],"color":"CB0000","font":"SimHei","size":122,"align":"center","bold":true}
+      }
+    },
+    {
+      "layout":"free", "background":["FFFFFF","A4E4FF"], "angle":270, "transition":"checker",
+      "layers": {
+        "文件":{"src":"meadow.jpg","x":0.45,"y":0.7,"width":3.34},
+        "文件名":{"text":"春天.jpg","box":[0.36,3.29,3.52,0.8],"align":"center","size":32,"color":"002A86","bold":true},
+        "添加":{"shape":"arrow","box":[4.06,1.59,1.95,0.8],"fill":"FF2200","line":"B90000"},
+        "附件":{"text":"添加附件","box":[3.87,0.8,2.42,0.67],"align":"center","size":26,"bold":true,"color":"BA0000"},
+        "信封":{"src":"@mail","x":6.1,"y":0.65,"width":3.6},
+        "核对":{"text":"选好文件，核对附件名再发送。","box":[0.6,4.5,8.9,0.77],"size":32,"color":"001578","bold":true},
+        "附件栏":{"shape":"rect","box":[0.64,5.65,8.76,1.08],"fill":"FFFFFF","line":"555555"},
+        "栏名":{"text":"附　件","box":[0.89,5.76,1.65,0.8],"size":24,"color":"101010"},
+        "答案":{"text":"春天.jpg","box":[2.95,5.76,2.65,0.8],"align":"center","size":30,"color":"00009D"},
+        "红圈":{"shape":"oval","box":[2.73,5.54,3.08,1.31],"line":"FE0000","weight":4}
+      },
+      "on_click":[{"target":"layer:添加","effect":"wipe"},"layer:答案",{"target":"layer:红圈","effect":"box"}]
+    },
+    {
+      "layout":"free", "background":"00008C","transition":"split",
+      "layers":{
+        "电脑":{"src":"@computer","x":0.18,"y":1.93,"width":5.08},
+        "来信":{"text":"王老师回信了！","box":[4.88,0.82,4.92,1.06],"color":"FFFF00","bold":true,"size":43,"font":"SimHei"},
+        "回信":{"text":"小雨：\n　　画收到了！\n我把它设成了\n电脑桌面。","box":[5.44,2.2,4.31,3.24],"size":31,"color":"FFFFFF","font":"KaiTi"},
+        "署名":{"text":"王老师","box":[6.42,5.54,2.69,0.85],"size":29,"color":"FFFFFF","align":"right","font":"KaiTi"}
+      },
+      "on_click":[{"target":"layer:回信","effect":"blinds"},"layer:署名"]
+    }
+  ]
+}

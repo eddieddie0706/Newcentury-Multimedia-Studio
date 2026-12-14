@@ -30,7 +30,8 @@ ENTRANCES = {'appear': ('1', None), 'wipe': ('22', 'wipe(right)'),
              'fade': ('10', 'fade'), 'blinds': ('3', 'blinds(horizontal)'),
              'box': ('4', 'box(out)'), 'checker': ('5', 'checkerboard(across)')}
 PAGE_FIELDS = {'title', 'body', 'image', 'stamp', 'style', 'clipart', 'layout',
-               'title_effect', 'title_gradient', 'on_click', 'transition', 'cover'}
+               'title_effect', 'title_gradient', 'on_click', 'transition', 'cover',
+               'layers', 'background', 'angle'}
 SCHOOL_IMAGES = {'classic': 'optional', 'scenery': 'required', 'plain': 'forbidden',
                  'reading': 'forbidden', 'closing': 'forbidden'}
 FIELD_ERRORS = {'on_click': 'on_click 仅适用于校园课件。',
@@ -209,17 +210,20 @@ def classroom_layout(slide, page, layout, w):
           'SimSun' if layout == 'reading' else 'SimHei', '161616')
 
 
-def click_sequence(slide, order, pictures):
+def click_sequence(slide, order, objects, *, free=False):
     if not isinstance(order, list):
-        raise ValueError('on_click 仅支持 title、body、clipart。')
+        raise ValueError('on_click 仅支持数组。')
     if not order:
         return
-    targets = {'title': [], 'body': [], 'clipart': list(pictures.values())}
-    for slot, spid in pictures.items():
-        targets['clipart:' + slot] = [spid]
-    for shape in slide.shapes:
-        if shape.name in ('title', 'body'):
-            targets[shape.name].append(shape.shape_id)
+    if free:
+        targets = {'layer:' + key: [spid] for key, spid in objects.items()}
+    else:
+        targets = {'title': [], 'body': [], 'clipart': list(objects.values())}
+        for slot, spid in objects.items():
+            targets['clipart:' + slot] = [spid]
+        for shape in slide.shapes:
+            if shape.name in ('title', 'body'):
+                targets[shape.name].append(shape.shape_id)
 
     ids = count(1)
 
@@ -244,6 +248,8 @@ def click_sequence(slide, order, pictures):
             raise ValueError('on_click 仅支持目标名称或动画设置。')
         key = spec.get('target')
         if not isinstance(key, str) or key not in targets:
+            if free:
+                raise ValueError(f'on_click 找不到图层，请用 layer:名称 指定真实对象，收到 {key}。')
             raise ValueError('on_click 仅支持 title、body、clipart。可用 clipart:名称 指定单个剪贴画。')
         if not targets[key]:
             raise ValueError(f'on_click 找不到目标 {key}。')
@@ -290,34 +296,45 @@ def title_shadow(heading, color):
         props.insert_element_before(effects, 'a:latin')
 
 
-def cover_color(value):
+def color_hex(value):
     if not isinstance(value, str) or not re.fullmatch('[0-9a-fA-F]{6}', value):
-        raise ValueError('封面颜色须为六位十六进制。')
+        raise ValueError('颜色须为六位十六进制。')
     return value.upper()
 
 
-def cover_text(slide, page, name):
-    spec = page['cover'].get(name)
-    fields = {'box', 'color', 'font', 'size', 'align', 'bold'}
-    if not isinstance(spec, dict) or set(spec) - fields:
-        raise ValueError(f'请检查 cover.{name} 的文字设置。')
+TEXT_FIELDS = {'box', 'color', 'font', 'size', 'align', 'bold'}
+
+
+def checked_box(spec):
     box = spec.get('box')
     if not isinstance(box, list) or len(box) != 4 or any(type(v) not in (int, float) for v in box):
-        raise ValueError('封面 box 需要 [左, 上, 宽, 高]。')
+        raise ValueError('box 需要 [左, 上, 宽, 高]。')
     x, y, width, height = box
     if not (x >= 0 and y >= 0 and width > 0 and height > 0 and x+width <= 10 and y+height <= 7.5):
-        raise ValueError('封面文字框超出 4:3 画幅。')
-    size = spec.get('size', 54 if name == 'title' else 24)
+        raise ValueError('对象超出 4:3 画幅。')
+    return box
+
+
+def placed_text(slide, spec, value, name, default_size=24):
+    box = checked_box(spec)
+    size = spec.get('size', default_size)
     font = spec.get('font', 'SimSun')
     align = spec.get('align', 'left')
     bold = spec.get('bold', False)
     if not isinstance(font, str) or not font.strip() or type(size) is not int or not 16 <= size <= 400:
-        raise ValueError('封面需要有效字体及 16 至 400 的整数字号。')
+        raise ValueError('需要有效字体及 16 至 400 的整数字号。')
     if align not in ('left', 'center', 'right') or type(bold) is not bool:
-        raise ValueError('请检查封面 align 和 bold。')
-    color = cover_color(spec.get('color'))
-    return label(slide, page[name], *box, size, font, color, center=align == 'center',
+        raise ValueError('请检查 align 和 bold。')
+    color = color_hex(spec.get('color'))
+    return label(slide, value, *box, size, font, color, center=align == 'center',
                  bold=bold, name=name, right=align == 'right')
+
+
+def cover_text(slide, page, name):
+    spec = page['cover'].get(name)
+    if not isinstance(spec, dict) or set(spec) - TEXT_FIELDS:
+        raise ValueError(f'请检查 cover.{name} 的文字设置。')
+    return placed_text(slide, spec, page[name], name, 54 if name == 'title' else 24)
 
 
 def draw_cover(slide, page):
@@ -326,36 +343,101 @@ def draw_cover(slide, page):
         raise ValueError('请检查 cover 字段。')
     if ('background' in cover) == ('image' in page):
         raise ValueError('封面请在 cover.background 和页面 image 中选择一项。')
-    colors = cover.get('background')
-    bg = slide.background.fill
-    if isinstance(colors, list):
-        angle = cover.get('angle', 270)
-        if len(colors) != 2 or type(angle) is not int or not 0 <= angle < 360:
-            raise ValueError('封面渐变需要两种颜色，angle 为 0 至 359 的整数。')
-        bg.gradient()
-        bg.gradient_angle = angle
-        for stop, color in zip(bg.gradient_stops, colors):
-            stop.color.rgb = rgb(cover_color(color))
-    elif 'angle' in cover:
-        raise ValueError('angle 仅适用于渐变背景。')
-    elif 'background' in cover:
-        bg.solid()
-        bg.fore_color.rgb = rgb(cover_color(colors))
+    paint_background(slide, cover)
     heading = cover_text(slide, page, 'title')
     title_art(heading, page)
     if 'shadow' in cover:
-        title_shadow(heading, cover_color(cover['shadow']))
+        title_shadow(heading, color_hex(cover['shadow']))
     if page.get('body'):
         cover_text(slide, page, 'body')
     elif 'body' in cover:
         raise ValueError('设置 cover.body 时请提供正文。')
 
 
+def paint_background(slide, spec):
+    colors = spec.get('background')
+    bg = slide.background.fill
+    if isinstance(colors, list):
+        angle = spec.get('angle', 270)
+        if len(colors) != 2 or type(angle) is not int or not 0 <= angle < 360:
+            raise ValueError('渐变需要两种颜色，angle 为 0 至 359 的整数。')
+        bg.gradient()
+        bg.gradient_angle = angle
+        for stop, color in zip(bg.gradient_stops, colors):
+            stop.color.rgb = rgb(color_hex(color))
+    elif 'angle' in spec:
+        raise ValueError('angle 仅适用于渐变背景。')
+    elif 'background' in spec:
+        bg.solid()
+        bg.fore_color.rgb = rgb(color_hex(colors))
+
+
+SHAPES = {'rect': MSO_SHAPE.RECTANGLE, 'oval': MSO_SHAPE.OVAL,
+          'arrow': MSO_SHAPE.RIGHT_ARROW, 'down': MSO_SHAPE.DOWN_ARROW,
+          'star': MSO_SHAPE.STAR_5_POINT, 'burst': MSO_SHAPE.EXPLOSION1}
+
+
+def free_layer(slide, key, spec, root):
+    if not isinstance(spec, dict) or len(spec.keys() & {'src', 'text', 'shape'}) != 1:
+        raise ValueError('每层从 src、text、shape 中选一种。')
+    if 'src' in spec:
+        shape_id = school_clipart(slide, {key: spec}, root)[key]
+        slide.shapes[-1].name = key
+        return shape_id
+    if 'text' in spec:
+        if spec.keys() - TEXT_FIELDS - {'text', 'shadow', 'title_effect', 'title_gradient'}:
+            raise ValueError('请检查文字图层字段。')
+        if not isinstance(spec['text'], str) or not spec['text'].strip():
+            raise ValueError('文字图层需要非空文本。')
+        obj = placed_text(slide, spec, spec['text'], key)
+        title_art(obj, spec)
+        if 'shadow' in spec:
+            title_shadow(obj, color_hex(spec['shadow']))
+    else:
+        if spec.keys() - {'shape', 'box', 'fill', 'line', 'weight'} or spec['shape'] not in SHAPES:
+            raise ValueError('请检查自选图形及字段。')
+        if 'fill' not in spec and 'line' not in spec:
+            raise ValueError('图形需要填充或描边。')
+        weight = spec.get('weight', 2)
+        if ('weight' in spec and 'line' not in spec) or type(weight) not in (int, float) or not 0 < weight <= 30:
+            raise ValueError('weight 需要 line 且须大于 0、不超过 30 磅。')
+        obj = slide.shapes.add_shape(SHAPES[spec['shape']], *map(inch, checked_box(spec)))
+        obj.shadow.inherit = False
+        obj.name = key
+        if 'fill' in spec:
+            obj.fill.solid()
+            obj.fill.fore_color.rgb = rgb(color_hex(spec['fill']))
+        else:
+            obj.fill.background()
+        if 'line' in spec:
+            obj.line.color.rgb = rgb(color_hex(spec['line']))
+            obj.line.width = Pt(weight)
+        else:
+            obj.line.fill.background()
+    return obj.shape_id
+
+
+def draw_free(slide, page, root):
+    if page.keys() - {'layout', 'style', 'layers', 'background', 'angle', 'image', 'on_click', 'transition'}:
+        raise ValueError('free 页请把文字、图形和独立图片都放进 layers。')
+    layers = page.get('layers')
+    if not isinstance(layers, dict) or not layers:
+        raise ValueError('free 页需要非空的 layers 对象。')
+    if 'image' in page and 'background' in page:
+        raise ValueError('背景照片和底色只能选一项。')
+    paint_background(slide, page)
+    ids = {}
+    for key, spec in layers.items():
+        if not key.strip() or ':' in key:
+            raise ValueError('图层名不能为空或含冒号。')
+        try:
+            ids[key] = free_layer(slide, key, spec, root)
+        except (TypeError, ValueError, OSError) as exc:
+            raise ValueError(f'图层 {key}，{exc}') from exc
+    return ids
+
+
 def draw(slide, page, style, w, root):
-    title = page['title']
-    body = page.get('body', '')
-    if not isinstance(title, str) or not title.strip() or not isinstance(body, str):
-        raise ValueError('标题需为非空文本，正文需为文本。')
     if style not in STYLES:
         raise ValueError('未知风格 ' + str(style))
     rule = RULES[style]
@@ -363,8 +445,16 @@ def draw(slide, page, style, w, root):
         if field in page and field not in rule['fields']:
             raise ValueError(error)
     layout = page.get('layout', 'classic')
+    free = layout == 'free'
+    if not free:
+        if page.keys() & {'layers', 'background', 'angle'}:
+            raise ValueError('layers、background 和 angle 仅适用于 free 版式。')
+        title = page['title']
+        body = page.get('body', '')
+        if not isinstance(title, str) or not title.strip() or not isinstance(body, str):
+            raise ValueError('标题需为非空文本，正文需为文本。')
     image = rule['image']
-    if style == 'school':
+    if style == 'school' and not free:
         if not isinstance(layout, str) or layout not in SCHOOL_IMAGES:
             raise ValueError('未知校园版式。')
         image = SCHOOL_IMAGES[layout]
@@ -383,6 +473,8 @@ def draw(slide, page, style, w, root):
         photo(slide, path, w, 7.5)
     bg = slide.background.fill
     if style == 'school':
+        if free:
+            return draw_free(slide, page, root)
         pictures = school_clipart(slide, page.get('clipart', {}), root)
         if 'cover' in page:
             draw_cover(slide, page)
@@ -441,7 +533,7 @@ def render(source, output, override=None):
                 raise ValueError('检查页面字段。')
             style = override or page.get('style', data.get('style', 'school'))
             slide = deck.slides.add_slide(deck.slide_layouts[6])
-            pictures = draw(slide, page, style, w, source.parent)
+            objects = draw(slide, page, style, w, source.parent)
             if 'transition' in page:
                 transition = page['transition']
                 if not isinstance(transition, str) or transition not in TRANSITIONS:
@@ -449,7 +541,7 @@ def render(source, output, override=None):
                 node = child(slide._element, 'p:transition', spd='med', advClick='1')
                 child(node, 'p:' + transition, **TRANSITIONS[transition])
             if 'on_click' in page:
-                click_sequence(slide, page['on_click'], pictures)
+                click_sequence(slide, page['on_click'], objects, free=page.get('layout') == 'free')
         except (KeyError, TypeError, ValueError, OSError) as exc:
             raise ValueError(f'第 {i} 页 {exc}') from exc
     with output.open('xb') as stream:
