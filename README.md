@@ -18,6 +18,8 @@ AI 做的 PPT 越来越精致了。可看着排得整整齐齐的第一页，总
 
 下载试播　[语文《秋天的邮票》](examples/lessons/autumn.pptx) · [数学《课间十分钟》](examples/lessons/recess.pptx) · [科学《白天和黑夜》](examples/lessons/daylight.pptx)
 
+[看看同一堂微机课里，老师怎么用四页讲清楚一个附件。](examples/letter.jpg)　[下载试播](examples/letter.pptx)
+
 ## 用法
 
 选一段复制给 AI 助手。改现有 PPT 时，把原文件一起发过去。

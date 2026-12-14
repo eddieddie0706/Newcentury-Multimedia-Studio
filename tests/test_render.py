@@ -398,3 +398,65 @@ class Smoke(unittest.TestCase):
             self.write({'title':'春', 'cover':cover, **changes})
             with self.assertRaises(ValueError):
                 render(self.src, self.out)
+
+    def test_free_composition_lesson(self):
+        from scripts.check_layouts import inspect, repeated_runs
+        render(ROOT / 'examples/letter.json', self.out)
+        deck = Presentation(self.out)
+        self.assertEqual(len(deck.slides), 5)
+        self.assertEqual(deck.slide_width * 3, deck.slide_height * 4)
+        question = deck.slides[2]
+        self.assertEqual([s.text for s in question.shapes], ['画呢？'])
+        self.assertTrue(deck.slides[0]._element.xpath('.//a:prstTxWarp'))
+        demo = deck.slides[3]
+        by_id = {str(s.shape_id): s.name for s in demo.shapes}
+        order = demo._element.xpath('.//p:set//p:spTgt/@spid')
+        self.assertEqual([by_id[key] for key in order], ['添加', '答案', '红圈'])
+        self.assertEqual(demo.shapes[-1].shape_type, MSO_SHAPE_TYPE.AUTO_SHAPE)
+        self.assertTrue(demo.shapes[-1]._element.xpath('./p:spPr/a:noFill'))
+        self.assertEqual(demo.shapes[-2].text, '春天.jpg')
+        computer = deck.slides[4].shapes[0]
+        self.assertGreater(computer.width, deck.slide_width / 2)
+        self.assertEqual(computer.image.blob, (ROOT / 'assets/clipart/computer.gif').read_bytes())
+        self.assertEqual(list(repeated_runs(inspect(self.out))), [])
+
+    def test_mix_free_and_preset(self):
+        pages = [{'layout': 'free', 'layers': {
+            'title': {'src': '@disk', 'x': 1, 'y': 2, 'width': 4}},
+            'on_click': ['layer:title']}, {'title': '下一页', 'on_click': ['title']}]
+        self.src.write_text(json.dumps({'slides': pages}), encoding='utf-8')
+        render(self.src, self.out)
+        for slide in Presentation(self.out).slides:
+            self.assertEqual(slide._element.xpath('.//p:spTgt/@spid'), [str(slide.shapes[0].shape_id)])
+
+    def test_free_invalid_layers(self):
+        text = {'text': '题', 'box': [1, 1, 3, 1], 'color': '901010'}
+        page = {'layout': 'free', 'layers': {'问题': text}}
+        for change in [{'title': '题'}, {'body': '隐藏'}, {'layers': {}}, {'layers': []},
+                       {'on_click': ['layer:回答']}, {'on_click': ['layer:问题'] * 2},
+                       {'background': '111111', 'image': 'missing.jpg'},
+                       {'angle': 90}, {'layout': 'reading'}, {'style': 'desktop'}]:
+            self.write({**page, **change})
+            with self.assertRaisesRegex(ValueError, '第 1 页'):
+                render(self.src, self.out)
+        for layer in [{**text, 'shape': 'oval'}, {**text, 'box': [0, 5, 4, 3]},
+                      {'src': '../bad.gif', 'x': 0, 'y': 0}, {**text, 'font': False},
+                      {'shape': 'oval', 'box': [1, 1, 2, 1]},
+                      {'shape': 'arrow', 'box': [1, 1, 2, 1], 'line': '000000', 'weight': -1}]:
+            self.write({'layout': 'free', 'layers': {'问题': layer}})
+            with self.assertRaisesRegex(ValueError, '图层 问题'):
+                render(self.src, self.out)
+        self.assertFalse(self.out.exists())
+
+    def test_layout_review_ignores_new_colors_and_stickers(self):
+        from scripts.check_layouts import inspect, repeated_runs
+        pages = [{'layout': 'free', 'background': color, 'layers': {
+            '提问': {'text': '下一步呢？', 'box': [1, 1, 8, 2], 'color': '232323'},
+            '图': {'src': src, 'x': x, 'y': 6}}}
+            for color, src, x in [('DDDDFF', '@sun', 0), ('DDFFDD', '@book', 4),
+                                  ('FFDDDD', '@fish', 8)]]
+        self.src.write_text(json.dumps({'slides': pages + [{'title': '下课', 'layout': 'closing'}]}))
+        render(self.src, self.out)
+        before = self.out.read_bytes()
+        self.assertEqual(list(repeated_runs(inspect(self.out))), [(1, 3)])
+        self.assertEqual(self.out.read_bytes(), before)
