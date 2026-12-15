@@ -1,0 +1,125 @@
+{
+  "ratio": "4:3",
+  "style": "school",
+  "slides": [
+    {
+      "layout": "free",
+      "background": ["006B6B", "00A0A0"],
+      "angle": 45,
+      "layers": {
+        "窗体": {"shape": "rect", "box": [0.42, 0.42, 9.16, 6.66], "fill": "C0C0C0", "line": "FFFFFF"},
+        "标题栏": {"shape": "rect", "box": [0.5, 0.5, 9.0, 0.56], "fill": "000080"},
+        "窗口标题": {"text": "TRAE 软件介绍", "box": [0.62, 0.52, 5.0, 0.52], "font": "SimHei", "size": 20, "bold": true, "color": "FFFFFF"},
+        "关闭钮": {"shape": "rect", "box": [9.04, 0.56, 0.38, 0.38], "fill": "C0C0C0", "line": "FFFFFF"},
+        "关闭叉": {"text": "×", "box": [9.04, 0.56, 0.38, 0.38], "font": "Arial", "size": 18, "align": "center", "color": "000000"},
+        "菜单": {"text": "文件　编辑　查看　帮助", "box": [0.62, 1.12, 4.8, 0.4], "size": 16, "color": "202020"},
+        "主标题": {"text": "TRAE", "box": [0.55, 1.55, 5.7, 1.85], "font": "SimHei", "size": 150, "bold": true, "color": "1327DC", "title_gradient": ["1327DC", "EC0287"], "title_effect": "wave", "shadow": "FFFFFF"},
+        "副题": {"text": "你的 AI 开发工程师", "box": [0.6, 3.42, 5.7, 0.75], "font": "SimHei", "size": 40, "bold": true, "color": "9F0000"},
+        "说明": {"text": "从需求拆解，到成果交付。\nAI 编程工具 · Agent + IDE", "box": [0.62, 4.22, 5.6, 1.0], "size": 24, "color": "101010"},
+        "分隔线": {"shape": "rect", "box": [0.62, 5.38, 5.55, 0.035], "fill": "808080"},
+        "网址": {"text": "官方站点　trae.ai\n工作台　work.trae.cn", "box": [0.62, 5.48, 5.5, 0.9], "size": 19, "color": "000080"},
+        "状态栏": {"shape": "rect", "box": [0.5, 6.55, 9.0, 0.4], "fill": "C0C0C0", "line": "808080"},
+        "状态": {"text": "就绪　|　共 4 页　|　按空格键继续", "box": [0.62, 6.57, 7.0, 0.36], "size": 16, "color": "202020"},
+        "显示器": {"src": "crt-typing.gif", "x": 6.35, "y": 1.45, "width": 3.05},
+        "图注": {"text": "它自己会敲。", "box": [6.35, 4.12, 3.05, 0.45], "font": "KaiTi", "size": 20, "align": "center", "color": "000080"},
+        "软盘": {"src": "@disk", "x": 6.55, "y": 4.95, "width": 1.05}
+      },
+      "on_click": [
+        {"target": "layer:副题", "effect": "wipe", "duration": 800},
+        {"target": "layer:说明", "effect": "fade"}
+      ]
+    },
+    {
+      "layout": "free",
+      "background": "FFF3D0",
+      "transition": "blinds",
+      "layers": {
+        "左窗体": {"shape": "rect", "box": [0.35, 0.35, 4.2, 4.7], "fill": "C0C0C0", "line": "FFFFFF"},
+        "左标题栏": {"shape": "rect", "box": [0.43, 0.43, 4.04, 0.5], "fill": "000080"},
+        "左标题": {"text": "Agent 窗口", "box": [0.55, 0.44, 3.8, 0.48], "font": "SimHei", "size": 20, "bold": true, "color": "FFFFFF"},
+        "左内页": {"shape": "rect", "box": [0.43, 1.0, 4.04, 3.55], "fill": "FFFFF6", "line": "808080"},
+        "左列表": {"text": "1　读 PRD，拆步骤\n2　检索代码，定位文件\n3　执行命令，分析日志\n4　耗时任务交云端", "box": [0.58, 1.12, 3.75, 2.4], "font": "SimHei", "size": 21, "color": "161616"},
+        "左注": {"text": "你只管说，它自己跑。", "box": [0.6, 3.75, 3.6, 0.55], "font": "KaiTi", "size": 20, "color": "C00000"},
+        "左状态": {"text": "多项目并行 · 自定义智能体", "box": [0.58, 4.62, 3.8, 0.4], "size": 17, "color": "004000"},
+        "右窗体": {"shape": "rect", "box": [5.15, 0.35, 4.45, 4.7], "fill": "C0C0C0", "line": "FFFFFF"},
+        "右标题栏": {"shape": "rect", "box": [5.23, 0.43, 4.29, 0.5], "fill": "000080"},
+        "右标题": {"text": "IDE 窗口", "box": [5.35, 0.44, 4.0, 0.48], "font": "SimHei", "size": 20, "bold": true, "color": "FFFFFF"},
+        "右屏幕": {"shape": "rect", "box": [5.23, 1.0, 4.29, 3.1], "fill": "000080", "line": "C0C0C0"},
+        "右文": {"text": "项目\n├─ src/\n│   ├─ main.py\n│   └─ agent.py\n├─ tests/\n└─ README.md", "box": [5.38, 1.12, 4.0, 2.4], "font": "Courier New", "size": 19, "color": "FFFFFF"},
+        "提示符": {"text": "> _", "box": [5.38, 3.55, 2.0, 0.45], "font": "Courier New", "size": 19, "color": "38FF56"},
+        "右状态": {"text": "改代码　断点调试　Git　插件", "box": [5.38, 4.18, 4.0, 0.4], "size": 16, "color": "000080"},
+        "箭头": {"text": "↔\n同步", "box": [4.48, 2.05, 0.7, 0.8], "font": "SimHei", "size": 20, "align": "center", "color": "C00000"},
+        "大标题": {"text": "两个窗口，一起干活", "box": [0.4, 5.25, 6.0, 0.85], "font": "SimHei", "size": 44, "bold": true, "color": "C00000"},
+        "副题": {"text": "一边派活，一边改码。", "box": [0.42, 6.12, 6.0, 0.5], "font": "KaiTi", "size": 26, "color": "000080"},
+        "结论": {"text": "任务、配置同步。", "box": [6.55, 6.18, 3.05, 0.45], "size": 18, "align": "right", "color": "004080"},
+        "蝴蝶": {"src": "@butterfly", "x": 8.55, "y": 5.45, "width": 0.95}
+      },
+      "on_click": [
+        {"target": "layer:右文", "effect": "wipe", "duration": 900},
+        {"target": "layer:箭头", "effect": "wipe"},
+        {"target": "layer:结论", "effect": "fade"}
+      ]
+    },
+    {
+      "layout": "free",
+      "background": ["005F5F", "009090"],
+      "angle": 45,
+      "transition": "checker",
+      "layers": {
+        "纸影": {"shape": "rect", "box": [0.48, 0.42, 7.72, 6.88], "fill": "003333"},
+        "纸张": {"shape": "rect", "box": [0.32, 0.3, 7.75, 6.9], "fill": "FFFDF0", "line": "806000", "weight": 2},
+        "标题": {"text": "它到底会什么？", "box": [0.62, 0.48, 6.2, 0.85], "font": "SimHei", "size": 42, "bold": true, "color": "000080"},
+        "小标题": {"text": "TRAE 功能一览　·　按需取用", "box": [0.65, 1.28, 5.8, 0.42], "size": 18, "color": "806000"},
+        "红线": {"shape": "rect", "box": [0.62, 1.78, 7.0, 0.035], "fill": "C00000"},
+        "一号": {"text": "01", "box": [0.62, 1.9, 0.8, 0.68], "font": "SimHei", "size": 38, "bold": true, "color": "C00000"},
+        "一题": {"text": "Agent 智能体", "box": [1.5, 1.95, 3.2, 0.5], "font": "SimHei", "size": 24, "bold": true, "color": "000080"},
+        "一文": {"text": "说清任务，它自己读项目、\n查代码、列计划、调工具。", "box": [1.5, 2.39, 5.95, 0.76], "size": 18, "color": "202020"},
+        "二号": {"text": "02", "box": [0.62, 3.12, 0.8, 0.68], "font": "SimHei", "size": 38, "bold": true, "color": "C00000"},
+        "二题": {"text": "SOLO 模式", "box": [1.5, 3.17, 3.3, 0.5], "font": "SimHei", "size": 24, "bold": true, "color": "000080"},
+        "二文": {"text": "AI 主导：规划、生成、测试、\n预览，再总结这次改动。", "box": [1.5, 3.61, 5.95, 0.76], "size": 18, "color": "202020"},
+        "三号": {"text": "03", "box": [0.62, 4.34, 0.8, 0.68], "font": "SimHei", "size": 38, "bold": true, "color": "C00000"},
+        "三题": {"text": "CUE 补全", "box": [1.5, 4.39, 3.3, 0.5], "font": "SimHei", "size": 24, "bold": true, "color": "000080"},
+        "三文": {"text": "补全、多行修改、预测下一个\n修改点；Python / TS / Go 可补依赖。", "box": [1.5, 4.83, 5.95, 0.76], "size": 18, "color": "202020"},
+        "四号": {"text": "04", "box": [0.62, 5.56, 0.8, 0.68], "font": "SimHei", "size": 38, "bold": true, "color": "C00000"},
+        "四题": {"text": "上下文与工具", "box": [1.5, 5.61, 3.6, 0.5], "font": "SimHei", "size": 24, "bold": true, "color": "000080"},
+        "四文": {"text": "文件、终端、仓库、网页都能\n当上下文；可接 MCP 与自定义智能体。", "box": [1.5, 6.05, 5.95, 0.76], "size": 18, "color": "202020"},
+        "提示": {"text": "← 先试这个", "box": [3.3, 3.12, 2.3, 0.5], "font": "SimHei", "size": 22, "bold": true, "color": "FE0000"},
+        "NEW": {"shape": "burst", "box": [8.1, 0.55, 1.55, 1.45], "fill": "FFE500", "line": "C00000", "weight": 2},
+        "NEW字": {"text": "NEW", "box": [8.2, 1.05, 1.35, 0.45], "font": "Arial", "size": 24, "bold": true, "align": "center", "color": "C00000"},
+        "光盘": {"src": "@cd", "x": 8.2, "y": 3.35, "width": 1.5},
+        "盘注": {"text": "软件盘", "box": [8.3, 4.95, 1.3, 0.4], "font": "SimHei", "size": 16, "align": "center", "color": "003333"}
+      },
+      "on_click": [
+        {"target": "layer:提示", "effect": "wipe", "duration": 700}
+      ]
+    },
+    {
+      "layout": "free",
+      "background": ["00004F", "0050A0"],
+      "angle": 270,
+      "transition": "dissolve",
+      "layers": {
+        "标题": {"text": "谁该装一个？", "box": [0.6, 0.78, 6.0, 1.05], "font": "SimHei", "size": 50, "bold": true, "color": "FFFF00", "title_gradient": ["FFFF66", "FF9900"], "title_effect": "arch"},
+        "副题": {"text": "三种人，三种用法。", "box": [0.62, 1.78, 5.8, 0.5], "font": "KaiTi", "size": 22, "color": "99FFFF"},
+        "一号": {"text": "01", "box": [0.62, 2.3, 0.7, 0.6], "font": "SimHei", "size": 30, "bold": true, "color": "FF9900"},
+        "一题": {"text": "从 0 到 1", "box": [1.35, 2.36, 3.2, 0.5], "font": "SimHei", "size": 26, "bold": true, "color": "FFFF00"},
+        "一文": {"text": "把想法说清楚，让它拆需求、\n写代码、跑起来。", "box": [1.35, 2.8, 4.4, 0.75], "size": 18, "color": "FFFFFF"},
+        "二号": {"text": "02", "box": [0.62, 3.6, 0.7, 0.6], "font": "SimHei", "size": 30, "bold": true, "color": "FF9900"},
+        "二题": {"text": "接手老项目", "box": [1.35, 3.66, 3.2, 0.5], "font": "SimHei", "size": 26, "bold": true, "color": "FFFF00"},
+        "二文": {"text": "先读代码和依赖，再改、\n再重构、再排错。", "box": [1.35, 4.1, 4.4, 0.75], "size": 18, "color": "FFFFFF"},
+        "三号": {"text": "03", "box": [0.62, 4.9, 0.7, 0.6], "font": "SimHei", "size": 30, "bold": true, "color": "FF9900"},
+        "三题": {"text": "团队与移动", "box": [1.35, 4.96, 3.2, 0.5], "font": "SimHei", "size": 26, "bold": true, "color": "FFFF00"},
+        "三文": {"text": "企业版统一管席位与策略；\n三端任务同步。", "box": [1.35, 5.4, 4.4, 0.75], "size": 18, "color": "FFFFFF"},
+        "结语": {"text": "下课铃响之前，\n让它先跑一遍。", "box": [6.3, 4.72, 3.3, 0.85], "font": "KaiTi", "size": 20, "align": "center", "color": "99FFFF"},
+        "横幅": {"shape": "rect", "box": [0.5, 6.28, 9.0, 0.62], "fill": "FFFF00", "line": "C00000", "weight": 2},
+        "地址": {"text": "官方站点　trae.ai　　　工作台　work.trae.cn", "box": [0.65, 6.33, 8.7, 0.5], "font": "SimHei", "size": 20, "bold": true, "color": "000080"},
+        "动图": {"src": "double-click.gif", "x": 6.3, "y": 1.45, "width": 3.3},
+        "图注": {"text": "双击它，开始。", "box": [6.3, 4.05, 3.3, 0.45], "font": "KaiTi", "size": 20, "align": "center", "color": "FFFF00"},
+        "出品": {"text": "新世纪多媒体\n工作室 荣誉出品", "box": [7.2, 0.55, 2.35, 0.8], "font": "SimSun", "size": 16, "align": "right", "color": "99FFFF"}
+      },
+      "on_click": [
+        {"target": "layer:结语", "effect": "wipe"}
+      ]
+    }
+  ]
+}
