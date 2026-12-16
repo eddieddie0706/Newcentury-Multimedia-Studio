@@ -1,0 +1,545 @@
+{
+  "fonts": {
+    "题字": "黑体",
+    "正文": "宋体",
+    "提问": "华文新魏",
+    "板书": "楷体",
+    "表扬": "华文行楷"
+  },
+  "slides": [
+    {
+      "layout": "free",
+      "image": "meadow.jpg",
+      "layers": {
+        "小学数学": {
+          "text": "小 学 数 学",
+          "box": [
+            2.47,
+            0.23,
+            5.06,
+            0.85
+          ],
+          "size": 33,
+          "color": "001199",
+          "align": "center",
+          "role": "正文",
+          "bold": true
+        },
+        "题字底": {
+          "text": "轴对称图形",
+          "box": [
+            0.801,
+            1.531,
+            8.46,
+            2.04
+          ],
+          "size": 94,
+          "color": "231274",
+          "align": "center",
+          "role": "题字",
+          "bold": true,
+          "title_effect": "wave"
+        },
+        "题字厚度": {
+          "text": "轴对称图形",
+          "box": [
+            0.758,
+            1.488,
+            8.46,
+            2.04
+          ],
+          "size": 94,
+          "color": "231274",
+          "align": "center",
+          "role": "题字",
+          "bold": true,
+          "title_effect": "wave"
+        },
+        "题字亮边": {
+          "text": "轴对称图形",
+          "box": [
+            0.716,
+            1.446,
+            8.46,
+            2.04
+          ],
+          "size": 94,
+          "color": "FFFFFF",
+          "align": "center",
+          "role": "题字",
+          "bold": true,
+          "title_effect": "wave"
+        },
+        "题字": {
+          "text": "轴对称图形",
+          "box": [
+            0.68,
+            1.41,
+            8.46,
+            2.04
+          ],
+          "size": 94,
+          "color": "062EFF",
+          "align": "center",
+          "role": "题字",
+          "bold": true,
+          "title_effect": "wave",
+          "title_gradient": [
+            "062EFF",
+            "A400C2"
+          ]
+        },
+        "月牙蝶": {
+          "src": "@moonwing",
+          "x": 7.92,
+          "y": 0.05,
+          "width": 1.89
+        },
+        "蓝蝴蝶": {
+          "src": "@bluewing",
+          "x": 0.14,
+          "y": 3.29,
+          "width": 3.63
+        },
+        "两只蝴蝶": {
+          "src": "@duet",
+          "x": 6.95,
+          "y": 4.29,
+          "width": 2.78
+        },
+        "班级": {
+          "text": "二年级（二）班",
+          "box": [
+            3.05,
+            4.51,
+            4.73,
+            0.83
+          ],
+          "size": 32,
+          "color": "B40000",
+          "align": "center",
+          "role": "板书",
+          "bold": true
+        }
+      }
+    },
+    {
+      "layout": "free",
+      "background": "FFFFCB",
+      "layers": {
+        "动手": {
+          "text": "沿虚线对折，你发现了什么？",
+          "box": [
+            0.19,
+            0.17,
+            9.63,
+            1.07
+          ],
+          "size": 41,
+          "color": "E60000",
+          "align": "center",
+          "role": "提问",
+          "bold": true
+        },
+        "纸蝴蝶": {
+          "src": "fold.gif",
+          "x": 1.65,
+          "y": 1.27,
+          "width": 6.7
+        },
+        "重合": {
+          "text": "两边完全重合。",
+          "box": [
+            0.66,
+            6.2,
+            8.68,
+            1.08
+          ],
+          "size": 46,
+          "color": "0000B4",
+          "align": "center",
+          "role": "板书",
+          "bold": true
+        }
+      },
+      "transition": "blinds",
+      "on_click": [
+        {
+          "target": "layer:重合",
+          "effect": "wipe",
+          "duration": 650
+        }
+      ]
+    },
+    {
+      "layout": "free",
+      "background": "FFFFFF",
+      "layers": {
+        "标题": {
+          "text": "认一认",
+          "box": [
+            0.45,
+            0.25,
+            4.04,
+            1.06
+          ],
+          "size": 45,
+          "color": "E60000",
+          "align": "left",
+          "role": "提问",
+          "bold": true
+        },
+        "折纸": {
+          "text": "　　一个图形沿着一条直线对折，\n如果两边能够完全重合，这个图形\n就是轴对称图形。",
+          "box": [
+            0.63,
+            1.42,
+            8.87,
+            2.64
+          ],
+          "size": 34,
+          "color": "0000BB",
+          "align": "left",
+          "role": "正文",
+          "bold": true
+        },
+        "五角星": {
+          "shape": "star",
+          "box": [
+            0.82,
+            4.18,
+            3.32,
+            3.06
+          ],
+          "fill": "FFDB00",
+          "line": "D10000",
+          "weight": 2
+        },
+        "虚线0": {
+          "shape": "rect",
+          "box": [
+            2.456,
+            4.02,
+            0.048,
+            0.19
+          ],
+          "fill": "0028D4"
+        },
+        "虚线1": {
+          "shape": "rect",
+          "box": [
+            2.456,
+            4.33,
+            0.048,
+            0.19
+          ],
+          "fill": "0028D4"
+        },
+        "虚线2": {
+          "shape": "rect",
+          "box": [
+            2.456,
+            4.64,
+            0.048,
+            0.19
+          ],
+          "fill": "0028D4"
+        },
+        "虚线3": {
+          "shape": "rect",
+          "box": [
+            2.456,
+            4.95,
+            0.048,
+            0.19
+          ],
+          "fill": "0028D4"
+        },
+        "虚线4": {
+          "shape": "rect",
+          "box": [
+            2.456,
+            5.26,
+            0.048,
+            0.19
+          ],
+          "fill": "0028D4"
+        },
+        "虚线5": {
+          "shape": "rect",
+          "box": [
+            2.456,
+            5.57,
+            0.048,
+            0.19
+          ],
+          "fill": "0028D4"
+        },
+        "虚线6": {
+          "shape": "rect",
+          "box": [
+            2.456,
+            5.88,
+            0.048,
+            0.19
+          ],
+          "fill": "0028D4"
+        },
+        "虚线7": {
+          "shape": "rect",
+          "box": [
+            2.456,
+            6.19,
+            0.048,
+            0.19
+          ],
+          "fill": "0028D4"
+        },
+        "虚线8": {
+          "shape": "rect",
+          "box": [
+            2.456,
+            6.5,
+            0.048,
+            0.19
+          ],
+          "fill": "0028D4"
+        },
+        "虚线9": {
+          "shape": "rect",
+          "box": [
+            2.456,
+            6.81,
+            0.048,
+            0.19
+          ],
+          "fill": "0028D4"
+        },
+        "虚线10": {
+          "shape": "rect",
+          "box": [
+            2.456,
+            7.12,
+            0.048,
+            0.19
+          ],
+          "fill": "0028D4"
+        },
+        "红箭头": {
+          "src": "@arrow",
+          "x": 2.58,
+          "y": 5.1,
+          "width": 1.51
+        },
+        "关系": {
+          "text": "折痕所在的直线叫做",
+          "box": [
+            4.09,
+            4.35,
+            5.83,
+            0.68
+          ],
+          "size": 26,
+          "color": "000099",
+          "align": "left",
+          "role": "正文"
+        },
+        "指认": {
+          "text": "对称轴",
+          "box": [
+            4.15,
+            5.17,
+            4.08,
+            1.33
+          ],
+          "size": 56,
+          "color": "FF0000",
+          "align": "left",
+          "role": "提问",
+          "bold": true
+        },
+        "右上蝶": {
+          "src": "@moonwing",
+          "x": 7.74,
+          "y": 0.02,
+          "width": 2.13
+        }
+      },
+      "transition": "wipe",
+      "on_click": [
+        {
+          "target": "layer:红箭头",
+          "effect": "appear",
+          "duration": 650
+        },
+        {
+          "target": "layer:指认",
+          "effect": "box",
+          "duration": 650
+        }
+      ]
+    },
+    {
+      "layout": "free",
+      "background": [
+        "6DEBFF",
+        "F1FFCC"
+      ],
+      "layers": {
+        "考题": {
+          "text": "考考你",
+          "box": [
+            0.3,
+            0.14,
+            3.53,
+            1.24
+          ],
+          "size": 55,
+          "color": "E00000",
+          "align": "center",
+          "role": "表扬",
+          "bold": true
+        },
+        "提问": {
+          "text": "下面哪些字母是轴对称图形？",
+          "box": [
+            0.34,
+            1.47,
+            9.44,
+            0.97
+          ],
+          "size": 36,
+          "color": "0B099A",
+          "align": "center",
+          "role": "正文",
+          "bold": true
+        },
+        "M": {
+          "text": "M",
+          "box": [
+            0.7,
+            2.79,
+            2.22,
+            2.17
+          ],
+          "size": 100,
+          "color": "0000C0",
+          "align": "center",
+          "font": "Arial",
+          "bold": true
+        },
+        "F": {
+          "text": "F",
+          "box": [
+            3.89,
+            2.79,
+            2.22,
+            2.17
+          ],
+          "size": 100,
+          "color": "993300",
+          "align": "center",
+          "font": "Arial",
+          "bold": true
+        },
+        "H": {
+          "text": "H",
+          "box": [
+            7.08,
+            2.79,
+            2.22,
+            2.17
+          ],
+          "size": 100,
+          "color": "006600",
+          "align": "center",
+          "font": "Arial",
+          "bold": true
+        },
+        "圈一": {
+          "shape": "oval",
+          "box": [
+            0.45,
+            2.53,
+            2.72,
+            2.66
+          ],
+          "line": "FF0000",
+          "weight": 4
+        },
+        "圈三": {
+          "shape": "oval",
+          "box": [
+            6.83,
+            2.53,
+            2.72,
+            2.66
+          ],
+          "line": "FF0000",
+          "weight": 4
+        },
+        "鼓励": {
+          "text": "你真棒！",
+          "box": [
+            2.66,
+            5.5,
+            4.97,
+            1.48
+          ],
+          "size": 70,
+          "color": "FF0090",
+          "align": "center",
+          "role": "表扬",
+          "bold": true,
+          "title_effect": "wave"
+        },
+        "奖杯": {
+          "src": "@trophy",
+          "x": 0.03,
+          "y": 5.37,
+          "width": 2.6
+        },
+        "礼花": {
+          "src": "@fireworks",
+          "x": 7.74,
+          "y": 5.1,
+          "width": 2.2
+        },
+        "月牙蝶": {
+          "src": "@moonwing",
+          "x": 7.87,
+          "y": 0.02,
+          "width": 2.04
+        }
+      },
+      "transition": "checker",
+      "on_click": [
+        {
+          "target": "layer:圈一",
+          "effect": "box",
+          "duration": 650
+        },
+        {
+          "target": "layer:圈三",
+          "effect": "box",
+          "duration": 650
+        },
+        {
+          "target": "layer:鼓励",
+          "effect": "blinds",
+          "duration": 650
+        },
+        {
+          "target": "layer:奖杯",
+          "effect": "appear",
+          "duration": 650
+        },
+        {
+          "target": "layer:礼花",
+          "effect": "appear",
+          "duration": 650
+        }
+      ]
+    }
+  ]
+}

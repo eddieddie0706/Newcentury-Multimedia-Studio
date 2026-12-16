@@ -5,11 +5,13 @@ description: 用千禧年前后中国大陆校园电教课件的视觉语言，�
 
 # 多媒体演示大师 2003 · 制作与美术规范
 
-**默认使用完整项目。** 已有项目目录时直接使用。只有链接时，先下载[完整项目 ZIP](https://codeload.github.com/eddieddie0706/Newcentury-Multimedia-Studio/zip/refs/heads/main) 并解压。先读本页和用户材料，想好封面和连续几页的讲法后再查样张。需要研究对象拆分时看 `examples/afternoon-class.pptx`，研究放映节奏时看 `examples/motion.json`。样张中的题材、配色与布局只属于那一课。需要动态装饰时，先从本课内容设计一个新动作，按“自己画一枚 GIF”制作。
+**默认使用完整项目。** 已有项目目录时直接使用。只有链接时，先下载[完整项目 ZIP](https://codeload.github.com/eddieddie0706/Newcentury-Multimedia-Studio/zip/refs/heads/main) 并解压。先读本页、[设计哲学](DESIGN_PHILOSOPHY.md)和用户材料，再决定每一页的讲法。需要研究对象拆分时看 `examples/afternoon-class.pptx`，研究放映节奏时看 `examples/motion.json`。样张中的题材、配色与布局只属于那一课。需要动态装饰时，先从本课内容设计一个新动作，按“自己画一枚 GIF”制作。
 
 - **新建课件**　先按“翻到下一页”构思内容页，再选用 `scripts/render.py` 和 `examples/` 里的素材。用户明确要求照用某份样张时，在它的副本上替换内容。
 - **修改已有 PPT**　在用户原件的副本上逐页编辑，保留原有图表、备注、动画和附录。生成器以 JSON 为输入，仅用于新建课件。改稿同样按下文重排，沿用用户要求保留的设计。
 - **轻量使用**　用户只需要风格指导，或当前环境只能读取本页时，按以下规范使用自己的 PPT 工具。需要原始美术对象时可单独获取[可编辑样张](https://raw.githubusercontent.com/eddieddie0706/Newcentury-Multimedia-Studio/main/examples/afternoon-class.pptx)。
+
+**先试放两页。** 想象把第一张停在阶梯教室的幕布上，孩子会指给同桌看什么？再点一下，老师会让大家看哪里？做《小池》时，蓝得发亮的水面直接托住厚厚的渐变字，班级写在荷花上方。翻到填空，蜻蜓先停在叶尖，老师等人说出“立”，再点出红字。做[数学课](examples/lessons/symmetry.gif)时，第一页的蝴蝶在草地上飞，下一页换一只占了半幅幕布的纸蝴蝶，给全班看它怎么对折。内容页也要经得起单独试放。若藏起封面，只剩通用插画和规整讲义，就回到讲课的那个动作重新排。
 
 ## 先决定这一页给谁看
 

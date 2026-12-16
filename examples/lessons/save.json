@@ -12,24 +12,69 @@
       "layout": "free",
       "image": "micro.jpg",
       "layers": {
+        "题字底": {
+          "text": "把春天存起来",
+          "box": [
+            0.581,
+            1.171,
+            8.87,
+            2.05
+          ],
+          "size": 94,
+          "color": "DB0800",
+          "align": "center",
+          "role": "标题",
+          "bold": true,
+          "title_effect": "arch"
+        },
+        "题字厚度": {
+          "text": "把春天存起来",
+          "box": [
+            0.538,
+            1.128,
+            8.87,
+            2.05
+          ],
+          "size": 94,
+          "color": "DB0800",
+          "align": "center",
+          "role": "标题",
+          "bold": true,
+          "title_effect": "arch"
+        },
+        "题字亮边": {
+          "text": "把春天存起来",
+          "box": [
+            0.496,
+            1.086,
+            8.87,
+            2.05
+          ],
+          "size": 94,
+          "color": "FFFFFF",
+          "align": "center",
+          "role": "标题",
+          "bold": true,
+          "title_effect": "arch"
+        },
         "题字": {
           "text": "把春天存起来",
           "box": [
-            0.57,
-            0.34,
-            8.83,
-            2.08
+            0.46,
+            1.05,
+            8.87,
+            2.05
           ],
-          "size": 96,
-          "color": "FFEB13",
+          "size": 94,
+          "color": "FFFFFA",
           "align": "center",
           "role": "标题",
-          "shadow": "E1101C",
+          "bold": true,
+          "title_effect": "arch",
           "title_gradient": [
-            "FFFFFF",
-            "FFDD00"
-          ],
-          "title_effect": "wave"
+            "FFFFFA",
+            "FFDE00"
+          ]
         },
         "小星星": {
           "src": "@stars",
