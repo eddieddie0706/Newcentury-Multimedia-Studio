@@ -16,16 +16,16 @@ AI 做的 PPT 越来越精致了。可看着排得整整齐齐的第一页，总
 
 今天下午，语文、数学，还有一节微机课。
 
-| [语文《小池》](examples/lessons/pond.pptx) | [数学《春游租车》](examples/lessons/outing.pptx) | [微机《把春天存起来》](examples/lessons/save.pptx) |
+| [语文《小池》](examples/lessons/pond.pptx) | [数学《轴对称图形》](examples/lessons/symmetry.pptx) | [微机《把春天存起来》](examples/lessons/save.pptx) |
 | :---: | :---: | :---: |
-| [![《小池》四页动图，读诗、找尖尖角、背出后两句](examples/lessons/pond.gif)](examples/lessons/pond.gif) | [![《春游租车》四页动图，82 人坐两辆车，谁还没座位？](examples/lessons/outing.gif)](examples/lessons/outing.gif) | [![《把春天存起来》四页动图，小夹教大家把画存到软盘](examples/lessons/save.gif)](examples/lessons/save.gif) |
+| [![《小池》四页动图，蜻蜓停在荷叶尖上，“立”能换成“飞”吗？](examples/lessons/pond.gif)](examples/lessons/pond.gif) | [![《轴对称图形》四页动图，纸蝴蝶沿红虚线对折，再找一找对称的字母](examples/lessons/symmetry.gif)](examples/lessons/symmetry.gif) | [![《把春天存起来》四页动图，小夹教大家把画存到软盘](examples/lessons/save.gif)](examples/lessons/save.gif) |
 
-点图放大，点课名可下载可编辑的 PPTX。每节课四页，放映时按鼠标左键往下讲。
+点图放大，点课名下载课件。每节四页。放映时，等小朋友举了手，再点一下鼠标。
 
 <details>
 <summary>换台电脑，字怎么变了？</summary>
 
-课件里用到了华文行楷、楷体、华文新魏、华文彩云、隶书、幼圆等字体，文件没有嵌入字库。这里的动图按课件的点击顺序渲染，缺少的字体用 Ma Shan Zheng、文鼎简报宋和 Noto CJK 替代。放映电脑上的字形和换行可能不同，正式上课前请试播一遍。
+课件里用到了华文行楷、楷体、华文新魏、华文彩云、隶书、幼圆等字体，文件没有嵌入字库。预览按课件的点击顺序制作，模拟翻页。缺少的字体用 Ma Shan Zheng、文鼎简报宋和 Noto CJK 替代。放映时的字形、换行和动画可能不同，正式上课前请试播一遍。
 
 </details>
 

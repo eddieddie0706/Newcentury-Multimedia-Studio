@@ -1,333 +1,428 @@
 {
   "fonts": {
-    "课题": "华文行楷",
+    "题字": "华文新魏",
     "诗句": "楷体",
     "题签": "隶书",
-    "圈点": "华文新魏",
+    "旁白": "幼圆",
     "正文": "宋体"
   },
   "slides": [
     {
       "layout": "free",
-      "image": "lotus.jpg",
+      "image": "pond.jpg",
       "layers": {
-        "课题": {
-          "text": "小池",
+        "册次": {
+          "text": "小学语文第二册",
           "box": [
-            0.3,
-            1.58,
-            4.9,
-            3.25
+            0.32,
+            0.24,
+            4.76,
+            0.78
           ],
-          "size": 151,
-          "color": "134941",
-          "align": "center",
-          "role": "课题",
-          "shadow": "FFF3A3"
+          "size": 30,
+          "color": "000090",
+          "align": "left",
+          "role": "正文",
+          "bold": true
         },
-        "署名": {
-          "text": "〔宋〕杨万里",
+        "题字底": {
+          "text": "小 池",
           "box": [
-            0.54,
-            4.92,
-            4.2,
-            0.9
+            0.941,
+            1.881,
+            5.54,
+            2.34
           ],
-          "size": 31,
-          "color": "833914",
+          "size": 116,
+          "color": "250073",
           "align": "center",
-          "role": "题签"
+          "role": "题字",
+          "bold": true,
+          "title_effect": "wave"
         },
-        "朱印": {
-          "shape": "rect",
+        "题字厚度": {
+          "text": "小 池",
           "box": [
-            4.91,
-            4.06,
-            0.48,
-            0.88
+            0.898,
+            1.838,
+            5.54,
+            2.34
           ],
-          "fill": "B71A1E"
-        },
-        "印文": {
-          "text": "古\n诗",
-          "box": [
-            4.91,
-            4.06,
-            0.48,
-            0.88
-          ],
-          "size": 17,
-          "color": "FFFFDF",
+          "size": 116,
+          "color": "250073",
           "align": "center",
-          "role": "题签"
+          "role": "题字",
+          "bold": true,
+          "title_effect": "wave"
+        },
+        "题字亮边": {
+          "text": "小 池",
+          "box": [
+            0.856,
+            1.796,
+            5.54,
+            2.34
+          ],
+          "size": 116,
+          "color": "FFFFFF",
+          "align": "center",
+          "role": "题字",
+          "bold": true,
+          "title_effect": "wave"
+        },
+        "题字": {
+          "text": "小 池",
+          "box": [
+            0.82,
+            1.76,
+            5.54,
+            2.34
+          ],
+          "size": 116,
+          "color": "FF0033",
+          "align": "center",
+          "role": "题字",
+          "bold": true,
+          "title_effect": "wave",
+          "title_gradient": [
+            "FF0033",
+            "9800D5"
+          ]
+        },
+        "班级": {
+          "text": "一年级（二）班",
+          "box": [
+            1.43,
+            4.36,
+            5.34,
+            0.84
+          ],
+          "size": 34,
+          "color": "0000C5",
+          "align": "center",
+          "role": "题签",
+          "bold": true
+        },
+        "蜻蜓": {
+          "src": "dragonfly.gif",
+          "x": 6.43,
+          "y": 0.975,
+          "width": 2.78
+        },
+        "金鱼": {
+          "src": "@fish",
+          "x": 8.06,
+          "y": 3.36,
+          "width": 1.63
         }
       }
     },
     {
       "layout": "free",
       "background": [
-        "FFF8C9",
-        "E4F6D8"
+        "8DDCFF",
+        "FFFFFF"
       ],
       "layers": {
-        "柳绿边": {
-          "shape": "rect",
-          "box": [
-            0.34,
-            0.4,
-            0.045,
-            6.7
-          ],
-          "fill": "145547"
-        },
-        "题签": {
+        "课题": {
           "text": "小　池",
           "box": [
-            1.32,
-            0.4,
-            7.38,
-            1.19
+            1.8,
+            0.17,
+            6.2,
+            1.18
           ],
-          "size": 52,
-          "color": "B01924",
+          "size": 56,
+          "color": "FF0000",
           "align": "center",
           "role": "题签",
           "bold": true
         },
         "作者": {
-          "text": "〔宋〕杨万里",
+          "text": "宋　杨万里",
           "box": [
-            2.53,
-            1.64,
-            4.94,
-            0.66
-          ],
-          "size": 25,
-          "color": "6F3913",
-          "align": "center",
-          "role": "正文"
-        },
-        "一": {
-          "text": "泉眼无声惜细流，",
-          "box": [
-            0.84,
-            2.45,
-            8.97,
-            1.12
-          ],
-          "size": 52,
-          "color": "122951",
-          "align": "center",
-          "role": "诗句"
-        },
-        "二": {
-          "text": "树阴照水爱晴柔。",
-          "box": [
-            0.84,
-            3.58,
-            8.97,
-            1.12
-          ],
-          "size": 52,
-          "color": "122951",
-          "align": "center",
-          "role": "诗句"
-        },
-        "三": {
-          "text": "小荷才露尖尖角，",
-          "box": [
-            0.84,
-            4.71,
-            8.97,
-            1.12
-          ],
-          "size": 52,
-          "color": "122951",
-          "align": "center",
-          "role": "诗句"
-        },
-        "四": {
-          "text": "早有蜻蜓立上头。",
-          "box": [
-            0.84,
-            5.84,
-            8.97,
-            1.12
-          ],
-          "size": 52,
-          "color": "122951",
-          "align": "center",
-          "role": "诗句"
-        },
-        "金鱼": {
-          "src": "@fish",
-          "x": 0.45,
-          "y": 5.95,
-          "width": 1.37
-        },
-        "朗读": {
-          "src": "@music",
-          "x": 7.92,
-          "y": 0.39,
-          "width": 1.55
-        }
-      },
-      "transition": "wipe",
-      "on_click": [
-        {
-          "target": "layer:三",
-          "effect": "wipe",
-          "duration": 650
-        },
-        {
-          "target": "layer:四",
-          "effect": "wipe",
-          "duration": 650
-        }
-      ]
-    },
-    {
-      "layout": "free",
-      "image": "lotus.jpg",
-      "layers": {
-        "提问": {
-          "text": "“尖尖角”\n  在哪儿？",
-          "box": [
-            0.22,
-            0.9,
-            5.31,
-            2.58
-          ],
-          "size": 58,
-          "color": "9E0026",
-          "align": "center",
-          "role": "圈点",
-          "bold": true
-        },
-        "圈出来": {
-          "shape": "oval",
-          "box": [
-            5.79,
-            2.46,
-            1.1,
-            1.29
-          ],
-          "line": "E2000D",
-          "weight": 4
-        },
-        "解释": {
-          "text": "小荷叶刚探出水面，\n还没展开呢。",
-          "box": [
-            0.52,
-            3.98,
-            5.18,
-            1.8
+            3.2,
+            1.34,
+            3.6,
+            0.74
           ],
           "size": 32,
-          "color": "134941",
-          "align": "left",
+          "color": "151515",
+          "align": "center",
           "role": "正文"
-        }
-      },
-      "transition": "dissolve",
-      "on_click": [
-        {
-          "target": "layer:圈出来",
-          "effect": "appear",
-          "duration": 650
         },
-        {
-          "target": "layer:解释",
-          "effect": "wipe",
-          "duration": 650
-        }
-      ]
-    },
-    {
-      "layout": "free",
-      "background": "103F3D",
-      "layers": {
-        "题签": {
-          "text": "背一背",
+        "第一句": {
+          "text": "泉眼无声惜细流，",
           "box": [
-            0.25,
-            0.38,
-            3.1,
-            1.16
+            0.99,
+            2.12,
+            8.53,
+            1.03
           ],
-          "size": 48,
-          "color": "FFEE60",
-          "align": "center",
-          "role": "题签"
-        },
-        "双线": {
-          "shape": "rect",
-          "box": [
-            0.58,
-            1.64,
-            8.88,
-            0.038
-          ],
-          "fill": "FEF7C0"
-        },
-        "前两句": {
-          "text": "泉眼无声惜细流，\n树阴照水爱晴柔。",
-          "box": [
-            0.92,
-            1.98,
-            8.72,
-            2.34
-          ],
-          "size": 53,
-          "color": "FFFDEF",
+          "size": 50,
+          "color": "0000B4",
           "align": "center",
           "role": "诗句"
         },
-        "下划线一": {
-          "shape": "rect",
+        "第二句": {
+          "text": "树阴照水爱晴柔。",
           "box": [
-            1.7,
-            5.52,
-            6.63,
-            0.025
+            0.99,
+            3.19,
+            8.53,
+            1.03
           ],
-          "fill": "BADECC"
-        },
-        "下划线二": {
-          "shape": "rect",
-          "box": [
-            1.7,
-            6.66,
-            6.63,
-            0.025
-          ],
-          "fill": "BADECC"
-        },
-        "后两句": {
-          "text": "小荷才露尖尖角，\n早有蜻蜓立上头。",
-          "box": [
-            0.92,
-            4.35,
-            8.72,
-            2.32
-          ],
-          "size": 53,
-          "color": "FFEC61",
+          "size": 50,
+          "color": "0000B4",
           "align": "center",
           "role": "诗句"
         },
-        "书": {
-          "src": "@book",
-          "x": 7.73,
-          "y": 0.13,
-          "width": 1.84
+        "第三句": {
+          "text": "小荷才露尖尖角，",
+          "box": [
+            0.99,
+            4.26,
+            8.53,
+            1.03
+          ],
+          "size": 50,
+          "color": "0000B4",
+          "align": "center",
+          "role": "诗句"
+        },
+        "第四句": {
+          "text": "早有蜻蜓立上头。",
+          "box": [
+            0.99,
+            5.33,
+            8.53,
+            1.03
+          ],
+          "size": 50,
+          "color": "0000B4",
+          "align": "center",
+          "role": "诗句"
+        },
+        "蜻蜓": {
+          "src": "dragonfly.gif",
+          "x": 7.84,
+          "y": 0.09,
+          "width": 1.95
+        },
+        "花边0": {
+          "src": "@blossom",
+          "x": 0.025,
+          "y": 6.29,
+          "width": 1.71
+        },
+        "花边1": {
+          "src": "@blossom",
+          "x": 1.67,
+          "y": 6.29,
+          "width": 1.71
+        },
+        "花边2": {
+          "src": "@blossom",
+          "x": 3.33,
+          "y": 6.29,
+          "width": 1.71
+        },
+        "花边3": {
+          "src": "@blossom",
+          "x": 4.98,
+          "y": 6.29,
+          "width": 1.71
+        },
+        "花边4": {
+          "src": "@blossom",
+          "x": 6.63,
+          "y": 6.29,
+          "width": 1.71
+        },
+        "花边5": {
+          "src": "@blossom",
+          "x": 8.27,
+          "y": 6.29,
+          "width": 1.71
         }
       },
       "transition": "blinds",
       "on_click": [
         {
-          "target": "layer:后两句",
+          "target": "layer:第三句",
           "effect": "wipe",
+          "duration": 650
+        },
+        {
+          "target": "layer:第四句",
+          "effect": "wipe",
+          "duration": 650
+        }
+      ]
+    },
+    {
+      "layout": "free",
+      "image": "pond.jpg",
+      "layers": {
+        "诗句上": {
+          "text": "小荷才露尖尖角，",
+          "box": [
+            0.23,
+            1.7,
+            6.49,
+            1.14
+          ],
+          "size": 49,
+          "color": "000099",
+          "align": "center",
+          "role": "诗句",
+          "bold": true
+        },
+        "诗句下": {
+          "text": "早有蜻蜓　上头。",
+          "box": [
+            0.23,
+            2.84,
+            6.49,
+            1.14
+          ],
+          "size": 49,
+          "color": "000099",
+          "align": "center",
+          "role": "诗句",
+          "bold": true
+        },
+        "填空": {
+          "shape": "rect",
+          "box": [
+            3.53,
+            3.81,
+            0.84,
+            0.045
+          ],
+          "fill": "E00000"
+        },
+        "蜻蜓": {
+          "src": "dragonfly.gif",
+          "x": 6.43,
+          "y": 0.975,
+          "width": 2.78
+        },
+        "立": {
+          "text": "立",
+          "box": [
+            3.41,
+            2.76,
+            1.01,
+            1.2
+          ],
+          "size": 53,
+          "color": "F80000",
+          "align": "center",
+          "role": "诗句",
+          "bold": true
+        },
+        "问题": {
+          "text": "换成“飞”字，好吗？",
+          "box": [
+            1.16,
+            4.01,
+            5.94,
+            0.89
+          ],
+          "size": 34,
+          "color": "990000",
+          "align": "left",
+          "role": "正文",
+          "bold": true
+        }
+      },
+      "transition": "checker",
+      "on_click": [
+        {
+          "target": "layer:蜻蜓",
+          "effect": "fade",
+          "duration": 650
+        },
+        {
+          "target": "layer:立",
+          "effect": "box",
+          "duration": 650
+        },
+        {
+          "target": "layer:问题",
+          "effect": "wipe",
+          "duration": 650
+        }
+      ]
+    },
+    {
+      "layout": "free",
+      "background": "0000B0",
+      "layers": {
+        "题签": {
+          "text": "我 会 背",
+          "box": [
+            0.44,
+            0.36,
+            5.05,
+            1.14
+          ],
+          "size": 50,
+          "color": "FFFF00",
+          "align": "left",
+          "role": "题签",
+          "bold": true
+        },
+        "书": {
+          "src": "@book",
+          "x": 7.55,
+          "y": 0.13,
+          "width": 2.1
+        },
+        "半首": {
+          "text": "泉眼无声惜细流，\n树阴照水爱晴柔。",
+          "box": [
+            1.04,
+            1.93,
+            8.56,
+            2.4
+          ],
+          "size": 55,
+          "color": "FFFFFF",
+          "align": "center",
+          "role": "诗句"
+        },
+        "提示": {
+          "src": "dragonfly.gif",
+          "x": 0.08,
+          "y": 4.19,
+          "width": 1.77
+        },
+        "后两句": {
+          "text": "小荷才露尖尖角，\n早有蜻蜓立上头。",
+          "box": [
+            1.04,
+            4.49,
+            8.56,
+            2.4
+          ],
+          "size": 55,
+          "color": "FFFF00",
+          "align": "center",
+          "role": "诗句"
+        }
+      },
+      "transition": "split",
+      "on_click": [
+        {
+          "target": "layer:提示",
+          "effect": "appear",
+          "duration": 650
+        },
+        {
+          "target": "layer:后两句",
+          "effect": "blinds",
           "duration": 650
         }
       ]
