@@ -33,7 +33,9 @@
 | 动图 | 动图 | 动图 |
 | :---: | :---: | :---: |
 | ![眨眼的大头电脑](computer.gif)<br>眨眼的大头电脑<br>`@computer` | ![有线鼠标按键](mouse.gif)<br>有线鼠标按键<br>`@mouse` | ![软盘滑动护片](disk.gif)<br>软盘滑动护片<br>`@disk` |
-| ![七彩光盘旋转](cd.gif)<br>七彩光盘旋转<br>`@cd` | ![信纸从信封探出](mail.gif)<br>信纸从信封探出<br>`@mail` |  |
+| ![七彩光盘旋转](cd.gif)<br>七彩光盘旋转<br>`@cd` | ![信纸从信封探出](mail.gif)<br>信纸从信封探出<br>`@mail` | ![蓝色长尾夹小夹](jiazi.gif)<br>眨眨眼，抬头看提示<br>`@jiazi` |
+
+[小夹的微机课](../../examples/lettering.pptx)里，老师点一下，提示才出来。在项目根目录运行 `python -m examples.jiazi my-clip.gif` 可以重画这只长尾夹。
 
 </details>
 
