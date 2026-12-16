@@ -20,6 +20,8 @@ AI 做的 PPT 越来越精致了。可看着排得整整齐齐的第一页，总
 
 [看看同一堂微机课里，老师怎么用四页讲清楚一个附件。](examples/letter.jpg)　[下载试播](examples/letter.pptx)
 
+老师说“随便打几个字试试”。[我打了自己的名字。](examples/lettering.pptx)
+
 ## 用法
 
 选一段复制给 AI 助手。改现有 PPT 时，把原文件一起发过去。

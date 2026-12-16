@@ -1,0 +1,58 @@
+{
+  "fonts": {
+    "课题":"华文彩云", "落款":"华文行楷", "栏目":"华文新魏",
+    "小夹的话":"幼圆", "题签":"隶书", "正文":"宋体"
+  },
+  "slides":[
+    {
+      "layout":"free", "image":"meadow.jpg",
+      "layers":{
+        "课程":{"text":"小学信息技术　第三课","role":"题签","color":"002A88","box":[3.02,0.49,6.55,0.83],"size":31,"align":"right"},
+        "题目":{"text":"我的名字","role":"课题","box":[0.88,1.46,8.16,2.56],"size":112,"color":"AE0038","align":"center","title_effect":"wave","title_gradient":["E10019","8A006E"],"shadow":"FFFFB0"},
+        "蝴蝶":{"src":"@rosewing","x":8.43,"y":3.96,"width":1.4},
+        "电脑":{"src":"@computer","x":0.36,"y":3.99,"width":2.33},
+        "任务":{"text":"给自己做一张小名片","role":"栏目","color":"002688","size":37,"box":[2.48,4.24,6.87,1.04],"align":"center"}
+      },
+      "on_click":[{"target":"layer:任务","effect":"blinds","duration":700}]
+    },
+    {
+      "layout":"free", "background":"008080","transition":"blinds",
+      "layers":{
+        "窗口":{"shape":"rect","box":[0.32,0.27,9.36,6.87],"fill":"C0C0C0","line":"FFFFFF"},
+        "栏":{"shape":"rect","box":[0.4,0.35,9.2,0.55],"fill":"000080"},
+        "文件":{"text":"文档 1 － 写字板","role":"正文","box":[0.55,0.36,6.6,0.52],"size":20,"color":"FFFFFF","bold":true},
+        "关闭":{"text":"×","box":[9.08,0.36,0.4,0.53],"font":"Arial","color":"FFFFFF","size":22,"align":"center"},
+        "菜单":{"text":"文件(F)　编辑(E)　查看(V)　插入(I)　格式(O)　帮助(H)","box":[0.55,0.94,8.96,0.53],"size":18,"role":"正文","color":"101010"},
+        "字体框":{"shape":"rect","box":[0.55,1.53,2.97,0.56],"fill":"FFFFFF","line":"656565"},
+        "字体":{"text":"宋体","role":"正文","box":[0.64,1.55,2.3,0.5],"size":20,"color":"161616"},
+        "下拉":{"text":"▼","font":"Arial","box":[3.01,1.56,0.46,0.48],"align":"center","size":17,"color":"000000"},
+        "字号框":{"shape":"rect","box":[3.7,1.53,1.02,0.56],"fill":"FFFFFF","line":"656565"},
+        "字号":{"text":"48 ▾","font":"Arial","box":[3.75,1.55,0.92,0.5],"align":"center","size":19,"color":"000000"},
+        "输入区":{"shape":"rect","box":[0.51,2.25,8.98,4.62],"fill":"FFFFFF","line":"666666"},
+        "选中":{"shape":"rect","box":[1.12,2.96,2.24,1.05],"fill":"000080"},
+        "名字":{"text":"林小雨","role":"正文","box":[1.12,2.96,2.24,1.05],"color":"FFFFFF","size":48,"align":"center"},
+        "提问":{"text":"怎样换个字体？","role":"栏目","color":"B00000","box":[1.05,5.03,4.48,0.98],"size":35},
+        "小夹":{"src":"@jiazi","x":8.13,"y":5.73,"width":1.61},
+        "提示":{"text":"先选中名字，\n再点“宋体”旁的▼。","role":"小夹的话","bubble":true,"box":[5.46,3.72,3.93,1.52],"color":"10214C","size":22}
+      },
+      "on_click":[{"target":"layer:提示","effect":"wipe","duration":550}]
+    },
+    {
+      "layout":"free","background":["FEF3B7","FFFCED"],"angle":90,"transition":"checker",
+      "layers":{
+        "边框":{"shape":"rect","box":[0.28,0.28,9.44,6.94],"line":"176238","weight":3},
+        "内线":{"shape":"rect","box":[0.37,0.37,9.26,6.76],"line":"176238","weight":1},
+        "花":{"src":"@flowers","x":0.06,"y":5.1,"width":3.35},
+        "校名":{"text":"向阳小学","role":"题签","box":[0.88,0.74,4.47,0.92],"size":36,"color":"196027"},
+        "蓝蝶":{"src":"@bluewing","x":6.72,"y":0.12,"width":2.82},
+        "名字":{"text":"林小雨","role":"落款","box":[0.8,1.69,6.39,2.42],"size":112,"color":"B40035","shadow":"FFC96B"},
+        "年级":{"text":"四年级二班","role":"题签","box":[6.46,3.19,2.97,0.77],"size":29,"color":"196027","align":"right"},
+        "横线":{"shape":"rect","box":[0.91,4.22,8.34,0.045],"fill":"196027"},
+        "爱好":{"text":"我会画蝴蝶。","role":"正文","box":[3.02,4.67,6.17,0.9],"size":36,"color":"153575","align":"right"},
+        "招呼":{"text":"你喜欢哪一种？","role":"正文","box":[2.99,5.64,6.2,0.91],"size":36,"color":"153575","align":"right"},
+        "小蝶":{"src":"@rosewing","x":2.58,"y":4.39,"width":1.64}
+      },
+      "on_click":[{"target":"layer:小蝶","effect":"fade"},{"target":"layer:招呼","effect":"wipe"}]
+    }
+  ]
+}

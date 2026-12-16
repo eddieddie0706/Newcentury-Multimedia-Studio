@@ -320,6 +320,53 @@ class Smoke(unittest.TestCase):
                     alpha = gif.convert('RGBA').getchannel('A')
                     self.assertEqual(alpha.tobytes(), original.getchannel('A').tobytes())
 
+    def test_lettering_lesson(self):
+        render(ROOT / 'examples/lettering.json', self.out)
+        cover, demo, card = Presentation(self.out).slides
+        for slide, name, font in [(cover, '题目', 'STCaiyun'), (cover, '任务', 'STXinwei'),
+                                  (demo, '提问', 'STXinwei'), (demo, '提示', 'YouYuan'),
+                                  (card, '名字', 'STXingkai'), (card, '年级', 'LiSu'),
+                                  (card, '校名', 'LiSu'), (card, '爱好', 'SimSun')]:
+            shape = next(s for s in slide.shapes if s.name == name)
+            for paragraph in shape.text_frame.paragraphs:
+                self.assertEqual(len(paragraph.runs), 1)
+                self.assertEqual(paragraph.runs[0].font.name, font)
+            self.assertEqual(set(shape._element.xpath('.//a:ea/@typeface')), {font})
+        mascot, hint = list(demo.shapes)[-2:]
+        self.assertEqual(mascot.image.blob, (ROOT / 'assets/clipart/jiazi.gif').read_bytes())
+        self.assertIn('先选中名字', hint.text)
+        self.assertEqual(hint._element.xpath('.//a:prstGeom/@prst'), ['wedgeRoundRectCallout'])
+        self.assertEqual(set(demo._element.xpath('.//p:spTgt/@spid')), {str(hint.shape_id)})
+
+    def test_named_fonts_and_presets(self):
+        data = {'fonts': {'课题': '华文彩云'}, 'slides': [
+            {'title': '春晓', 'cover': {'background': 'FFFFFF', 'title': {
+                'box': [1, 1, 6, 2], 'role': '课题', 'color': '000000'}}},
+            {'title': '春晓', 'title_font': '华文行楷', 'body': '孟浩然', 'body_font': '隶书'},
+            {'layout': 'reading', 'title': '春晓', 'title_font': '华文新魏',
+             'body': '春眠不觉晓', 'body_font': '宋体'}]}
+        self.src.write_text(json.dumps(data), encoding='utf-8')
+        render(self.src, self.out)
+        faces = [s.text_frame.paragraphs[0].runs[0].font.name
+                 for slide in Presentation(self.out).slides for s in slide.shapes]
+        self.assertEqual(faces, ['STCaiyun', 'STXingkai', 'LiSu', 'STXinwei', 'SimSun'])
+
+    def test_bad_typography(self):
+        text = {'text': '林小雨', 'box': [1, 1, 6, 2], 'color': '000000'}
+        for changes in [{'role': '未知'}, {'role': '题签', 'font': '宋体'}, {'font': ' '},
+                        {'font': ['宋体', '幼圆']}, {'bubble': 1},
+                        {'bubble': True, 'box': [1, 5.5, 6, 2]}]:
+            data = {'fonts': {'题签': '隶书'}, 'slides': [
+                {'layout': 'free', 'layers': {'名字': {**text, **changes}}}]}
+            self.src.write_text(json.dumps(data), encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, '第 1 页 图层 名字'):
+                render(self.src, self.out)
+        for fields in [{'title_font': ''}, {'body_font': '幼圆'},
+                       {'style': 'desktop', 'title_font': '华文彩云'}]:
+            self.write({'title': '试一试', **fields})
+            with self.assertRaises(ValueError):
+                render(self.src, self.out)
+
     def test_offline_clipart_catalog(self):
         folder = ROOT / 'assets' / 'clipart'
         files = sorted(folder.glob('*.gif'))

@@ -31,7 +31,7 @@ ENTRANCES = {'appear': ('1', None), 'wipe': ('22', 'wipe(right)'),
              'box': ('4', 'box(out)'), 'checker': ('5', 'checkerboard(across)')}
 PAGE_FIELDS = {'title', 'body', 'image', 'stamp', 'style', 'clipart', 'layout',
                'title_effect', 'title_gradient', 'on_click', 'transition', 'cover',
-               'layers', 'background', 'angle'}
+               'layers', 'background', 'angle', 'title_font', 'body_font'}
 SCHOOL_IMAGES = {'classic': 'optional', 'scenery': 'required', 'plain': 'forbidden',
                  'reading': 'forbidden', 'closing': 'forbidden'}
 FIELD_ERRORS = {'on_click': 'on_click 仅适用于校园课件。',
@@ -51,16 +51,40 @@ def panel(slide, x, y, w, h, color, edge=None):
     return shape
 
 
-def label(slide, value, x, y, w, h, size, font, color, center=False, bold=False, name='body', right=False):
+FONT_NAMES = {
+    '华文彩云': 'STCaiyun', '华文行楷': 'STXingkai', '华文新魏': 'STXinwei',
+    '幼圆': 'YouYuan', '隶书': 'LiSu', '宋体': 'SimSun', '黑体': 'SimHei', '楷体': 'KaiTi',
+}
+
+
+def font_name(value):
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError('请为整段文字指定一个字体名。')
+    return FONT_NAMES.get(value.strip(), value.strip())
+
+
+def label(slide, value, x, y, w, h, size, font, color, center=False, bold=False, name='body', right=False, bubble=False):
     if not value:
         return
+    font = font_name(font)
     lines = value.split('\n')
     units = max(sum(1 if unicodedata.east_asian_width(c) in 'WFA' else .72
                     for c in line) for line in lines)
-    size = min(size, int(w * 68 / max(units, 1)), int(h * 72 / (1.45 * len(lines))))
+    usable_w, usable_h = (w * .88, h * .86) if bubble else (w, h)
+    size = min(size, int(usable_w * 68 / max(units, 1)), int(usable_h * 72 / (1.45 * len(lines))))
     if size < 16:
         raise ValueError('文字过长，请手动换行或拆页。')
-    box = slide.shapes.add_textbox(inch(x), inch(y), inch(w), inch(h))
+    if bubble:
+        box = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGULAR_CALLOUT,
+                                     inch(x), inch(y), inch(w), inch(h))
+        box.adjustments[0], box.adjustments[1] = .35, .85
+        box.fill.solid()
+        box.fill.fore_color.rgb = rgb('FFFEC9')
+        box.line.color.rgb = rgb('282013')
+        box.line.width = Pt(1.3)
+        box.shadow.inherit = False
+    else:
+        box = slide.shapes.add_textbox(inch(x), inch(y), inch(w), inch(h))
     box.name = name
     tf = box.text_frame
     tf.margin_top = tf.margin_bottom = tf.margin_left = tf.margin_right = 0
@@ -184,17 +208,21 @@ def school_clipart(slide, items, root):
 def classroom_layout(slide, page, layout, w):
     """Use editable text and the same fixed 4:3 margins as school_clipart."""
     title, body = page['title'], page.get('body', '')
+    title_face = page.get('title_font', 'SimHei')
+    strong = 'title_font' not in page
     if layout == 'closing':
         label(slide, title, .45, 1.35 if body else 2.55, w-.9, 2.1,
-              68, 'SimHei', 'FFFF00', True, True, name='title')
-        label(slide, body, .45, 3.85, w-.9, 2.1, 60, 'SimHei', 'FFFF00', True, True)
+              68, title_face, 'FFFF00', True, strong, name='title')
+        label(slide, body, .45, 3.85, w-.9, 2.1,
+              60, page.get('body_font', 'SimHei'), 'FFFF00', True, 'body_font' not in page)
         return
     if layout == 'scenery':
         label(slide, title, .5, 1.1 if body else 2.5, w-1, 1.7,
-              40, 'SimHei', 'D00000', True, True, name='title')
-        label(slide, body, .7, 2.9, w-1.4, 3.5, 28, 'KaiTi', '000099', True, True)
+              40, title_face, 'D00000', True, strong, name='title')
+        label(slide, body, .7, 2.9, w-1.4, 3.5,
+              28, page.get('body_font', 'KaiTi'), '000099', True, 'body_font' not in page)
         return
-    label(slide, title, .55, 1.05, w-1.1, 1, 34, 'SimHei', 'C00000', False, True, name='title')
+    label(slide, title, .55, 1.05, w-1.1, 1, 34, title_face, 'C00000', False, strong, name='title')
     # Keep the source string intact. Wrap CJK conservatively for the available width.
     lines = []
     for paragraph in body.split('\n'):
@@ -207,7 +235,7 @@ def classroom_layout(slide, page, layout, w):
             paragraph = paragraph[cut:]
         lines.append(paragraph)
     label(slide, '\n'.join(lines), .55, 2.1, w-1.1, 4.3, 23,
-          'SimSun' if layout == 'reading' else 'SimHei', '161616')
+          page.get('body_font', 'SimSun' if layout == 'reading' else 'SimHei'), '161616')
 
 
 def click_sequence(slide, order, objects, *, free=False):
@@ -302,7 +330,7 @@ def color_hex(value):
     return value.upper()
 
 
-TEXT_FIELDS = {'box', 'color', 'font', 'size', 'align', 'bold'}
+TEXT_FIELDS = {'box', 'color', 'font', 'size', 'align', 'bold', 'bubble', 'role'}
 
 
 def checked_box(spec):
@@ -315,41 +343,52 @@ def checked_box(spec):
     return box
 
 
-def placed_text(slide, spec, value, name, default_size=24):
+def placed_text(slide, spec, value, name, fonts, default_size=24):
     box = checked_box(spec)
     size = spec.get('size', default_size)
-    font = spec.get('font', 'SimSun')
-    align = spec.get('align', 'left')
+    if 'role' in spec:
+        role = spec['role']
+        if 'font' in spec or not isinstance(role, str) or role not in fonts:
+            raise ValueError('role 需在顶层 fonts 中定义，且不能与 font 同用。')
+        font = fonts[role]
+    else:
+        font = spec.get('font', 'SimSun')
+    bubble = spec.get('bubble', False)
+    if type(bubble) is not bool:
+        raise ValueError('bubble 仅接受布尔值。')
+    if bubble and box[1] + 1.35 * box[3] > 7.5:
+        raise ValueError('请给提示气泡下方的尖角留出空间。')
+    align = spec.get('align', 'center' if bubble else 'left')
     bold = spec.get('bold', False)
-    if not isinstance(font, str) or not font.strip() or type(size) is not int or not 16 <= size <= 400:
+    if type(size) is not int or not 16 <= size <= 400:
         raise ValueError('需要有效字体及 16 至 400 的整数字号。')
     if align not in ('left', 'center', 'right') or type(bold) is not bool:
         raise ValueError('请检查 align 和 bold。')
     color = color_hex(spec.get('color'))
     return label(slide, value, *box, size, font, color, center=align == 'center',
-                 bold=bold, name=name, right=align == 'right')
+                 bold=bold, name=name, right=align == 'right', bubble=bubble)
 
 
-def cover_text(slide, page, name):
+def cover_text(slide, page, name, fonts):
     spec = page['cover'].get(name)
     if not isinstance(spec, dict) or set(spec) - TEXT_FIELDS:
         raise ValueError(f'请检查 cover.{name} 的文字设置。')
-    return placed_text(slide, spec, page[name], name, 54 if name == 'title' else 24)
+    return placed_text(slide, spec, page[name], name, fonts, 54 if name == 'title' else 24)
 
 
-def draw_cover(slide, page):
+def draw_cover(slide, page, fonts):
     cover = page['cover']
     if not isinstance(cover, dict) or set(cover) - {'background', 'angle', 'title', 'body', 'shadow'}:
         raise ValueError('请检查 cover 字段。')
     if ('background' in cover) == ('image' in page):
         raise ValueError('封面请在 cover.background 和页面 image 中选择一项。')
     paint_background(slide, cover)
-    heading = cover_text(slide, page, 'title')
+    heading = cover_text(slide, page, 'title', fonts)
     title_art(heading, page)
     if 'shadow' in cover:
         title_shadow(heading, color_hex(cover['shadow']))
     if page.get('body'):
-        cover_text(slide, page, 'body')
+        cover_text(slide, page, 'body', fonts)
     elif 'body' in cover:
         raise ValueError('设置 cover.body 时请提供正文。')
 
@@ -377,7 +416,7 @@ SHAPES = {'rect': MSO_SHAPE.RECTANGLE, 'oval': MSO_SHAPE.OVAL,
           'star': MSO_SHAPE.STAR_5_POINT, 'burst': MSO_SHAPE.EXPLOSION1}
 
 
-def free_layer(slide, key, spec, root):
+def free_layer(slide, key, spec, root, fonts):
     if not isinstance(spec, dict) or len(spec.keys() & {'src', 'text', 'shape'}) != 1:
         raise ValueError('每层从 src、text、shape 中选一种。')
     if 'src' in spec:
@@ -389,7 +428,7 @@ def free_layer(slide, key, spec, root):
             raise ValueError('请检查文字图层字段。')
         if not isinstance(spec['text'], str) or not spec['text'].strip():
             raise ValueError('文字图层需要非空文本。')
-        obj = placed_text(slide, spec, spec['text'], key)
+        obj = placed_text(slide, spec, spec['text'], key, fonts)
         title_art(obj, spec)
         if 'shadow' in spec:
             title_shadow(obj, color_hex(spec['shadow']))
@@ -417,7 +456,7 @@ def free_layer(slide, key, spec, root):
     return obj.shape_id
 
 
-def draw_free(slide, page, root):
+def draw_free(slide, page, root, fonts):
     if page.keys() - {'layout', 'style', 'layers', 'background', 'angle', 'image', 'on_click', 'transition'}:
         raise ValueError('free 页请把文字、图形和独立图片都放进 layers。')
     layers = page.get('layers')
@@ -431,13 +470,13 @@ def draw_free(slide, page, root):
         if not key.strip() or ':' in key:
             raise ValueError('图层名不能为空或含冒号。')
         try:
-            ids[key] = free_layer(slide, key, spec, root)
+            ids[key] = free_layer(slide, key, spec, root, fonts)
         except (TypeError, ValueError, OSError) as exc:
             raise ValueError(f'图层 {key}，{exc}') from exc
     return ids
 
 
-def draw(slide, page, style, w, root):
+def draw(slide, page, style, w, root, fonts):
     if style not in STYLES:
         raise ValueError('未知风格 ' + str(style))
     rule = RULES[style]
@@ -458,6 +497,11 @@ def draw(slide, page, style, w, root):
         if not isinstance(layout, str) or layout not in SCHOOL_IMAGES:
             raise ValueError('未知校园版式。')
         image = SCHOOL_IMAGES[layout]
+    if page.keys() & {'title_font', 'body_font'}:
+        if style != 'school' or 'cover' in page or free:
+            raise ValueError('title_font 和 body_font 仅用于校园预设页。自排文字请在文字对象内写 font。')
+        if 'body_font' in page and not body:
+            raise ValueError('指定 body_font 时请提供正文。')
     if 'cover' in page and (style != 'school' or layout != 'classic'):
         raise ValueError('cover 仅适用于校园 classic 版式。')
     if ('title_effect' in page or 'title_gradient' in page) and (style != 'school' or layout != 'classic'):
@@ -474,10 +518,10 @@ def draw(slide, page, style, w, root):
     bg = slide.background.fill
     if style == 'school':
         if free:
-            return draw_free(slide, page, root)
+            return draw_free(slide, page, root, fonts)
         pictures = school_clipart(slide, page.get('clipart', {}), root)
         if 'cover' in page:
-            draw_cover(slide, page)
+            draw_cover(slide, page, fonts)
             return pictures
         if layout != 'classic':
             if layout != 'scenery':
@@ -491,10 +535,10 @@ def draw(slide, page, style, w, root):
         for stop, color in zip(bg.gradient_stops, ('76C9FF', 'F8FFFF')):
             stop.color.rgb = rgb(color)
         heading = label(slide, title, .45, 1.05 if body else 2.65, w-.9, 1.6,
-                        48, 'SimHei', '123788', True, True, name='title')
+                        48, page.get('title_font', 'SimHei'), '123788', True, 'title_font' not in page, name='title')
         title_art(heading, page)
         title_shadow(heading, 'FAFFFF')
-        label(slide, body, .7, 2.85, w-1.4, 3.55, 29, 'KaiTi', '133665', True)
+        label(slide, body, .7, 2.85, w-1.4, 3.55, 29, page.get('body_font', 'KaiTi'), '133665', True)
         return pictures
     elif style == 'desktop':
         bg.solid()
@@ -518,8 +562,12 @@ def draw(slide, page, style, w, root):
 def render(source, output, override=None):
     source, output = Path(source).resolve(), Path(output)
     data = json.loads(source.read_text(encoding='utf-8-sig'))
-    if set(data) - {'slides', 'style', 'ratio'} or not isinstance(data.get('slides'), list) or not data['slides']:
+    if set(data) - {'slides', 'style', 'ratio', 'fonts'} or not isinstance(data.get('slides'), list) or not data['slides']:
         raise ValueError('检查顶层字段，slides 应为非空数组。')
+    fonts = data.get('fonts', {})
+    if not isinstance(fonts, dict) or any(not key.strip() for key in fonts):
+        raise ValueError('fonts 应为文字用途和字体名的对应表。')
+    fonts = {role: font_name(value) for role, value in fonts.items()}
     if output.suffix.lower() != '.pptx':
         raise ValueError('输出扩展名应为 .pptx')
     if data.get('ratio', '4:3') != '4:3':
@@ -533,7 +581,7 @@ def render(source, output, override=None):
                 raise ValueError('检查页面字段。')
             style = override or page.get('style', data.get('style', 'school'))
             slide = deck.slides.add_slide(deck.slide_layouts[6])
-            objects = draw(slide, page, style, w, source.parent)
+            objects = draw(slide, page, style, w, source.parent, fonts)
             if 'transition' in page:
                 transition = page['transition']
                 if not isinstance(transition, str) or transition not in TRANSITIONS:
